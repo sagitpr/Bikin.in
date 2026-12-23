@@ -166,6 +166,64 @@ export async function verifyAdminCredentials(params: {
   return { ok: userOk && passOk && pinOk, configured: true };
 }
 
+function generateHardMathChallenge(bytes: Uint8Array): {
+  question: string;
+  answer: number;
+} {
+  const mode = bytes[0] % 4;
+
+  if (mode === 0) {
+    // Integral Tentu: ∫_0^b (3a·x^2 + 2c·x) dx = a·b^3 + c·b^2
+    const a = (bytes[1] % 5) + 2; // 2..6
+    const b = (bytes[2] % 4) + 2; // 2..5
+    const c = (bytes[3] % 7) + 1; // 1..7
+    const answer = a * b * b * b + c * b * b;
+    return {
+      question: `∫₀^${b} (${3 * a}x² + ${2 * c}x) dx = ?`,
+      answer,
+    };
+  }
+
+  if (mode === 1) {
+    // Turunan Orde 1 + Orde 2 di titik k: f(x) = a·x^3 - b·x^2 + c·x
+    const a = (bytes[1] % 5) + 2; // 2..6
+    const b = (bytes[2] % 6) + 2; // 2..7
+    const c = (bytes[3] % 9) + 1; // 1..9
+    const k = (bytes[4] % 4) + 2; // 2..5
+    const f1 = 3 * a * k * k - 2 * b * k + c;
+    const f2 = 6 * a * k - 2 * b;
+    return {
+      question: `f(x)=${a}x³−${b}x²+${c}x, f'(${k})+f''(${k}) = ?`,
+      answer: f1 + f2,
+    };
+  }
+
+  if (mode === 2) {
+    // Deret Diskrit Sigma: ∑_{k=1}^{n} (a·k^2 + b·k)
+    const n = (bytes[1] % 5) + 4; // 4..8
+    const a = (bytes[2] % 4) + 2; // 2..5
+    const b = (bytes[3] % 5) + 1; // 1..5
+    const sumK2 = (n * (n + 1) * (2 * n + 1)) / 6;
+    const sumK = (n * (n + 1)) / 2;
+    return {
+      question: `∑(k=1..${n}) (${a}k² + ${b}k) = ?`,
+      answer: a * sumK2 + b * sumK,
+    };
+  }
+
+  // Kombinatorika + Aritmetika Modular: C(n, 3) + (m^3 mod p)
+  const n = (bytes[1] % 6) + 6; // 6..11
+  const m = (bytes[2] % 7) + 3; // 3..9
+  const primes = [11, 13, 17, 19, 23];
+  const p = primes[bytes[3] % primes.length];
+  const comb = (n * (n - 1) * (n - 2)) / 6;
+  const modVal = (m * m * m) % p;
+  return {
+    question: `C(${n},3) + (${m}³ mod ${p}) = ?`,
+    answer: comb + modVal,
+  };
+}
+
 export async function createChallenge(userAgent: string): Promise<{
   token: string;
   question: string;
@@ -176,12 +234,7 @@ export async function createChallenge(userAgent: string): Promise<{
   const bytes = new Uint8Array(12);
   crypto.getRandomValues(bytes);
   const nonce = toBase64Url(bytes);
-
-  const a = (bytes[0] % 18) + 4;
-  const b = (bytes[1] % 14) + 3;
-  const useSub = bytes[2] % 2 === 1 && a > b;
-  const answer = useSub ? a - b : a + b;
-  const question = useSub ? `${a} − ${b} = ?` : `${a} + ${b} = ?`;
+  const { question, answer } = generateHardMathChallenge(bytes);
 
   const now = Date.now();
   const payload: ChallengePayload = {

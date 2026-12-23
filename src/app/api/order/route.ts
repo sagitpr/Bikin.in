@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { addOrder } from "@/lib/order-store";
 import {
   escapeHtml,
   getAdminNotificationEmail,
@@ -57,6 +58,16 @@ export async function POST(request: Request) {
 
     const adminEmail = getAdminNotificationEmail();
     const waLink = `https://wa.me/${waDigits}`;
+
+    const savedOrder = await addOrder({
+      name,
+      email,
+      whatsapp,
+      contact: `${email} / ${whatsapp}`,
+      category: "umum",
+      deadline,
+      brief,
+    });
 
     const adminResult = await sendEmail({
       to: adminEmail,
@@ -120,6 +131,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
+      orderId: savedOrder.id,
       receivedAt: new Date().toISOString(),
       adminNotified: adminResult.sent,
       clientNotified: clientResult.sent,

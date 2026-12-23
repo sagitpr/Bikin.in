@@ -14,6 +14,7 @@ import {
   clearLoginFailures,
   consumeChallengeNonce,
   getClientKey,
+  logAdminAuditEvent,
   recordLoginFailure,
 } from "@/lib/admin-rate-limit";
 
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
   const ua = request.headers.get("user-agent") ?? "";
   const clientKey = getClientKey(ip, ua);
 
-  const rate = checkRateLimit(clientKey);
+  const rate = await checkRateLimit(clientKey);
   if (!rate.allowed) {
     return NextResponse.json(
       {
@@ -104,7 +105,13 @@ export async function POST(request: Request) {
   // Honeypot anti-bot trap
   if (body.honeypot && body.honeypot.trim().length > 0) {
     await delay(700);
-    recordLoginFailure(clientKey, 2);
+    await recordLoginFailure(clientKey, 2);
+    await logAdminAuditEvent({
+      eventType: "login_honeypot",
+      clientIp: ip,
+      userAgent: ua,
+      detail: "Honeypot field filled",
+    });
     return NextResponse.json(
       { ok: false, message: "Verifikasi keamanan gagal." },
       { status: 403, headers: { "Cache-Control": "no-store" } }
@@ -121,7 +128,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        message: "ID Admin, password, PIN 6 digit, dan verifikasi wajib diisi.",
+        message: "Email/ID Admin, password, PIN 6 digit, dan verifikasi wajib diisi.",
       },
       { status: 400, headers: { "Cache-Control": "no-store" } }
     );
@@ -135,7 +142,13 @@ export async function POST(request: Request) {
 
   if (!challengeCheck.ok || !challengeCheck.nonce) {
     await delay(500);
-    const fail = recordLoginFailure(clientKey, 1);
+    const fail = await recordLoginFailure(clientKey, 1);
+    await logAdminAuditEvent({
+      eventType: "login_challenge_failed",
+      clientIp: ip,
+      userAgent: ua,
+      detail: challengeCheck.reason ?? "Invalid challenge",
+    });
     return NextResponse.json(
       {
         ok: false,
@@ -151,9 +164,16 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!consumeChallengeNonce(challengeCheck.nonce)) {
+  const nonceConsumed = await consumeChallengeNonce(challengeCheck.nonce);
+  if (!nonceConsumed) {
     await delay(500);
-    const fail = recordLoginFailure(clientKey, 1);
+    const fail = await recordLoginFailure(clientKey, 1);
+    await logAdminAuditEvent({
+      eventType: "login_nonce_replay",
+      clientIp: ip,
+      userAgent: ua,
+      detail: "Challenge nonce already consumed",
+    });
     return NextResponse.json(
       {
         ok: false,
@@ -172,7 +192,13 @@ export async function POST(request: Request) {
   const credCheck = await verifyAdminCredentials({ username, password, pin });
   if (!credCheck.ok) {
     await delay(600);
-    const fail = recordLoginFailure(clientKey, 1);
+    const fail = await recordLoginFailure(clientKey, 1);
+    await logAdminAuditEvent({
+      eventType: fail.locked ? "login_locked" : "login_failed",
+      clientIp: ip,
+      userAgent: ua,
+      detail: `Failed attempt for ${username} (remaining: ${fail.remainingAttempts})`,
+    });
     return NextResponse.json(
       {
         ok: false,
@@ -195,7 +221,14 @@ export async function POST(request: Request) {
     );
   }
 
-  clearLoginFailures(clientKey);
+  await clearLoginFailures(clientKey);
+  await logAdminAuditEvent({
+    eventType: "login_success",
+    clientIp: ip,
+    userAgent: ua,
+    detail: `Admin logged in: ${username}`,
+  });
+
   const sessionToken = await createAdminSessionToken(username, ua);
 
   const response = NextResponse.json(

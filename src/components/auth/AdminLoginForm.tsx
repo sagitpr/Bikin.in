@@ -3,11 +3,8 @@
 import {
   useCallback,
   useEffect,
-  useRef,
   useState,
-  type ClipboardEvent,
   type FormEvent,
-  type KeyboardEvent,
 } from "react";
 import { useRouter } from "next/navigation";
 
@@ -21,7 +18,7 @@ export function AdminLoginForm() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [pinDigits, setPinDigits] = useState<string[]>(["", "", "", "", "", ""]);
+  const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
   const [challenge, setChallenge] = useState<ChallengeState | null>(null);
   const [challengeAnswer, setChallengeAnswer] = useState("");
@@ -31,8 +28,6 @@ export function AdminLoginForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lockSeconds, setLockSeconds] = useState(0);
-
-  const pinRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const loadChallenge = useCallback(async () => {
     setLoadingChallenge(true);
@@ -81,46 +76,16 @@ export function AdminLoginForm() {
     return () => clearInterval(timer);
   }, [lockSeconds]);
 
-  const handlePinChange = (index: number, value: string) => {
-    const digit = value.replace(/\D/g, "").slice(-1);
-    const next = [...pinDigits];
-    next[index] = digit;
-    setPinDigits(next);
-
-    if (digit && index < 5) {
-      pinRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handlePinKeyDown = (index: number, e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Backspace" && !pinDigits[index] && index > 0) {
-      pinRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handlePinPaste = (e: ClipboardEvent<HTMLInputElement>) => {
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (!pasted) return;
-    e.preventDefault();
-    const next = ["", "", "", "", "", ""];
-    for (let i = 0; i < pasted.length; i++) {
-      next[i] = pasted[i];
-    }
-    setPinDigits(next);
-    const focusIdx = Math.min(pasted.length, 5);
-    pinRefs.current[focusIdx]?.focus();
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting || lockSeconds > 0 || !configured) return;
 
-    const pin = pinDigits.join("");
+    const cleanPin = pin.trim();
     if (!username.trim() || !password) {
-      setError("ID Admin dan password wajib diisi.");
+      setError("Email/ID Admin dan password wajib diisi.");
       return;
     }
-    if (!/^\d{6}$/.test(pin)) {
+    if (!/^\d{6}$/.test(cleanPin)) {
       setError("Masukkan PIN otorisasi 6 digit secara lengkap.");
       return;
     }
@@ -139,7 +104,7 @@ export function AdminLoginForm() {
         body: JSON.stringify({
           username: username.trim(),
           password,
-          pin,
+          pin: cleanPin,
           challengeToken: challenge.token,
           challengeAnswer: challengeAnswer.trim(),
           honeypot,
@@ -159,7 +124,7 @@ export function AdminLoginForm() {
           setLockSeconds(data.retryAfterSeconds);
         }
         setError(data.message ?? "Autentikasi gagal.");
-        setPinDigits(["", "", "", "", "", ""]);
+        setPin("");
         await loadChallenge();
         return;
       }
@@ -278,12 +243,13 @@ export function AdminLoginForm() {
 
         <div>
           <div className="flex items-center justify-between">
-            <span
+            <label
+              htmlFor="admin-pin"
               className="block text-xs font-semibold uppercase tracking-wider"
               style={{ color: "var(--text-secondary)" }}
             >
               PIN Otorisasi (6 Digit)
-            </span>
+            </label>
             <button
               type="button"
               onClick={() => setShowPin((prev) => !prev)}
@@ -294,33 +260,25 @@ export function AdminLoginForm() {
             </button>
           </div>
 
-          <div className="mt-2 grid grid-cols-6 gap-2 sm:gap-3">
-            {pinDigits.map((digit, index) => (
-              <input
-                key={index}
-                ref={(el) => {
-                  pinRefs.current[index] = el;
-                }}
-                type={showPin ? "text" : "password"}
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={1}
-                aria-label={`Digit PIN ke-${index + 1}`}
-                autoComplete="one-time-code"
-                disabled={!configured || lockSeconds > 0 || submitting}
-                value={digit}
-                onChange={(e) => handlePinChange(index, e.target.value)}
-                onKeyDown={(e) => handlePinKeyDown(index, e)}
-                onPaste={handlePinPaste}
-                className="h-12 w-full rounded-xl text-center font-mono text-lg font-bold outline-none transition-shadow focus:ring-2 focus:ring-current/30 disabled:opacity-50"
-                style={{
-                  backgroundColor: "var(--surface-glass)",
-                  border: "1px solid var(--surface-border)",
-                  color: "var(--text-primary)",
-                }}
-              />
-            ))}
-          </div>
+          <input
+            id="admin-pin"
+            type={showPin ? "text" : "password"}
+            inputMode="numeric"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            autoComplete="one-time-code"
+            required
+            disabled={!configured || lockSeconds > 0 || submitting}
+            value={pin}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            placeholder="••••••"
+            className="mt-2 w-full rounded-xl px-4 py-3 text-center font-mono text-lg font-bold tracking-[0.55em] outline-none transition-shadow focus:ring-2 focus:ring-current/30 disabled:opacity-50"
+            style={{
+              backgroundColor: "var(--surface-glass)",
+              border: "1px solid var(--surface-border)",
+              color: "var(--text-primary)",
+            }}
+          />
         </div>
 
         <div>
@@ -330,7 +288,7 @@ export function AdminLoginForm() {
               className="block text-xs font-semibold uppercase tracking-wider"
               style={{ color: "var(--text-secondary)" }}
             >
-              Verifikasi Anti-Bot
+              Verifikasi Anti-Bot (Kalkulus / Diskrit)
             </label>
             <button
               type="button"
@@ -343,16 +301,16 @@ export function AdminLoginForm() {
             </button>
           </div>
 
-          <div className="mt-2 flex items-center gap-3">
+          <div className="mt-2 space-y-2.5">
             <div
-              className="shrink-0 rounded-xl px-4 py-2.5 font-mono text-sm font-bold tracking-wider select-none"
+              className="w-full rounded-xl px-4 py-2.5 text-center font-mono text-sm font-bold tracking-wide select-none"
               style={{
                 backgroundColor: "var(--surface-glass)",
                 border: "1px solid var(--surface-border)",
                 color: "var(--text-primary)",
               }}
             >
-              {challenge?.question ?? "•••"}
+              {challenge?.question ?? "Memuat soal..."}
             </div>
             <input
               id="admin-challenge"
@@ -362,7 +320,7 @@ export function AdminLoginForm() {
               disabled={!configured || lockSeconds > 0 || submitting || !challenge}
               value={challengeAnswer}
               onChange={(e) => setChallengeAnswer(e.target.value.replace(/[^\d-]/g, ""))}
-              placeholder="Hasil"
+              placeholder="Masukkan jawaban bilangan bulat"
               className="w-full rounded-xl px-4 py-2.5 font-mono text-sm outline-none transition-shadow focus:ring-2 focus:ring-current/25 disabled:opacity-50"
               style={{
                 backgroundColor: "var(--surface-glass)",
