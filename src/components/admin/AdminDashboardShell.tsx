@@ -195,8 +195,8 @@ export function AdminDashboardShell({
             ))}
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="glass-card rounded-2xl p-6 lg:col-span-7">
+          <div className="grid min-w-0 gap-6 lg:grid-cols-12">
+            <div className="glass-card min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6 lg:col-span-7">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2

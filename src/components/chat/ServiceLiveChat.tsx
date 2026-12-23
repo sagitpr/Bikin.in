@@ -5,7 +5,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import FoldSend from "@/components/ui/FoldSend";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import type { ChatMessage } from "@/lib/chat-store";
-import { subscribeRealtimeTopic } from "@/lib/supabase-realtime";
+import {
+  subscribeRealtimeTopic,
+  type TypingEventPayload,
+} from "@/lib/supabase-realtime";
 
 interface ServiceLiveChatProps {
   serviceTitle?: string;
@@ -29,6 +32,27 @@ function getOrCreateRoomId(): string {
   }
 }
 
+function TypingDots() {
+  return (
+    <div className="flex items-center gap-1 py-1">
+      {[0, 1, 2].map((dot) => (
+        <motion.span
+          key={dot}
+          className="inline-block h-1.5 w-1.5 rounded-full"
+          style={{ backgroundColor: "var(--text-primary)" }}
+          animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
+          transition={{
+            duration: 0.9,
+            repeat: Infinity,
+            delay: dot * 0.16,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function ServiceLiveChat({
   serviceTitle,
   serviceSlug,
@@ -43,7 +67,12 @@ export function ServiceLiveChat({
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [wsConnected, setWsConnected] = useState(false);
+  const [adminTyping, setAdminTyping] = useState(false);
+
   const listEndRef = useRef<HTMLDivElement>(null);
+  const sendTypingRef = useRef<(payload: TypingEventPayload) => void>(() => {});
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTypingSentRef = useRef(0);
 
   useEffect(() => {
     const id = getOrCreateRoomId();
@@ -81,15 +110,31 @@ export function ServiceLiveChat({
 
     void fetchMessages();
 
-    const unsubscribe = subscribeRealtimeTopic(
+    const sub = subscribeRealtimeTopic(
       `realtime:chat-room-${roomId}`,
       (incoming) => {
+        if (incoming.sender === "admin") {
+          setAdminTyping(false);
+        }
         setMessages((prev) =>
           prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
         );
       },
-      setWsConnected
+      setWsConnected,
+      (typing) => {
+        if (typing.sender === "admin" && typing.roomId === roomId) {
+          setAdminTyping(typing.isTyping);
+          if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+          if (typing.isTyping) {
+            typingTimeoutRef.current = setTimeout(
+              () => setAdminTyping(false),
+              2600
+            );
+          }
+        }
+      }
     );
+    sendTypingRef.current = sub.sendTyping;
 
     const fallbackPoll = setInterval(() => {
       if (open && !wsConnected) {
@@ -99,7 +144,9 @@ export function ServiceLiveChat({
 
     return () => {
       cancelled = true;
-      unsubscribe();
+      sub.unsubscribe();
+      sendTypingRef.current = () => {};
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       clearInterval(fallbackPoll);
     };
   }, [roomId, open, wsConnected]);
@@ -108,7 +155,16 @@ export function ServiceLiveChat({
     if (open) {
       listEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages, open]);
+  }, [messages, adminTyping, open]);
+
+  const handleDraftChange = (value: string) => {
+    setDraft(value);
+    const now = Date.now();
+    if (roomId && value.trim().length > 0 && now - lastTypingSentRef.current > 1200) {
+      lastTypingSentRef.current = now;
+      sendTypingRef.current({ roomId, sender: "client", isTyping: true });
+    }
+  };
 
   const handleSend = async () => {
     const text = draft.trim();
@@ -122,6 +178,8 @@ export function ServiceLiveChat({
     } catch {
       // Ignore storage errors
     }
+
+    sendTypingRef.current({ roomId, sender: "client", isTyping: false });
 
     const res = await fetch("/api/chat", {
       method: "POST",
@@ -158,25 +216,24 @@ export function ServiceLiveChat({
             initial={
               prefersReduced
                 ? { opacity: 0 }
-                : { opacity: 0, y: 20, scale: 0.94 }
+                : { opacity: 0, scale: 0.35, y: 16 }
             }
             animate={
-              prefersReduced
-                ? { opacity: 1 }
-                : { opacity: 1, y: 0, scale: 1 }
+              prefersReduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }
             }
             exit={
               prefersReduced
                 ? { opacity: 0 }
-                : { opacity: 0, y: 16, scale: 0.94 }
+                : { opacity: 0, scale: 0.35, y: 16 }
             }
-            transition={{ type: "spring", stiffness: 320, damping: 26 }}
-            className="glass-card mb-3 flex w-[calc(100vw-2rem)] max-w-[370px] flex-col overflow-hidden rounded-2xl shadow-2xl theme-transition"
+            transition={{ type: "spring", stiffness: 340, damping: 27 }}
             style={{
+              transformOrigin: "bottom right",
               backgroundColor: isWhite
                 ? "rgba(255, 255, 255, 0.96)"
                 : "rgba(7, 58, 132, 0.94)",
             }}
+            className="glass-card absolute right-0 bottom-[4.25rem] flex w-[calc(100vw-2rem)] max-w-[370px] flex-col overflow-hidden rounded-2xl shadow-2xl theme-transition"
           >
             <div
               className="flex items-center justify-between px-4 py-3.5"
@@ -194,7 +251,7 @@ export function ServiceLiveChat({
                     className="text-sm font-bold"
                     style={{ color: "var(--text-primary)" }}
                   >
-                    Live Chat Layanan
+                    Service bikin.in
                   </p>
                 </div>
                 <p
@@ -234,13 +291,13 @@ export function ServiceLiveChat({
             </div>
 
             <div className="flex max-h-[300px] min-h-[220px] flex-col gap-2.5 overflow-y-auto px-4 py-3">
-              {messages.length === 0 ? (
+              {messages.length === 0 && !adminTyping ? (
                 <p
                   className="my-auto text-center text-xs leading-relaxed"
                   style={{ color: "var(--text-secondary)" }}
                 >
-                  Halo! Tanyakan kebutuhan tugas atau proyek Anda di sini—admin
-                  akan membalas secara real-time.
+                  Halo! Tanyakan kebutuhan tugas atau proyek Anda di sini—tim
+                  kami akan membalas secara real-time.
                 </p>
               ) : (
                 messages.map((msg) => {
@@ -270,12 +327,43 @@ export function ServiceLiveChat({
                               }
                         }
                       >
+                        {!isClient && (
+                          <p
+                            className="mb-1 text-[10px] font-bold uppercase tracking-wider opacity-75"
+                            style={{ color: "var(--accent-trace)" }}
+                          >
+                            Service bikin.in
+                          </p>
+                        )}
                         <p className="whitespace-pre-line">{msg.message}</p>
                       </div>
                     </motion.div>
                   );
                 })
               )}
+
+              <AnimatePresence>
+                {adminTyping && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.92 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex items-start"
+                  >
+                    <div
+                      className="rounded-2xl px-3.5 py-2"
+                      style={{
+                        backgroundColor: "var(--surface-glass)",
+                        border: "1px solid var(--surface-border)",
+                      }}
+                    >
+                      <TypingDots />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <div ref={listEndRef} />
             </div>
 
@@ -299,7 +387,7 @@ export function ServiceLiveChat({
                 <textarea
                   rows={2}
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
+                  onChange={(e) => handleDraftChange(e.target.value)}
                   placeholder="Tulis pesan..."
                   className="w-full resize-none rounded-xl px-3 py-2 text-xs outline-none"
                   style={{
@@ -331,36 +419,54 @@ export function ServiceLiveChat({
         )}
       </AnimatePresence>
 
-      <motion.button
+      {/* Tombol diam di pojok kanan bawah, hanya ikon berputar/roll halus */}
+      <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        whileHover={prefersReduced ? undefined : { scale: 1.06 }}
-        whileTap={prefersReduced ? undefined : { scale: 0.94 }}
-        transition={{ type: "spring", stiffness: 360, damping: 22 }}
         aria-label={open ? "Tutup live chat" : "Buka live chat"}
-        className="btn-press flex h-14 cursor-pointer items-center gap-2.5 rounded-full px-5 shadow-xl"
+        className="btn-press flex h-14 w-14 cursor-pointer items-center justify-center rounded-full shadow-xl"
         style={{
           backgroundColor: "var(--cta-bg)",
           color: "var(--cta-text)",
         }}
       >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+        <motion.span
+          animate={{ rotate: open ? 90 : 0 }}
+          transition={{ type: "spring", stiffness: 320, damping: 22 }}
+          className="flex items-center justify-center"
         >
-          <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-        </svg>
-        <span className="text-xs font-bold sm:text-sm">
-          {open ? "Tutup Chat" : "Live Chat"}
-        </span>
-      </motion.button>
+          {open ? (
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          ) : (
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+            </svg>
+          )}
+        </motion.span>
+      </button>
     </div>
   );
 }

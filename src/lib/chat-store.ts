@@ -64,12 +64,12 @@ async function broadcastChatMessage(msg: ChatMessage): Promise<void> {
       body: JSON.stringify({
         messages: [
           {
-            topic: `realtime:chat-room-${msg.roomId}`,
+            topic: `chat-room-${msg.roomId}`,
             event: "new_message",
             payload: msg,
           },
           {
-            topic: "realtime:chat-admin-feed",
+            topic: "chat-admin-feed",
             event: "new_message",
             payload: msg,
           },
@@ -95,6 +95,7 @@ export async function getRoomMessages(roomId: string): Promise<ChatMessage[]> {
 
 export async function getAllChatRooms(): Promise<ChatRoomSummary[]> {
   let allMessages: ChatMessage[] = [];
+  let loadedFromSupabase = false;
 
   if (isSupabaseEnabled()) {
     const res = await supabaseRest<SupabaseChatRow[]>(
@@ -102,8 +103,11 @@ export async function getAllChatRooms(): Promise<ChatRoomSummary[]> {
     );
     if (res.ok && Array.isArray(res.data)) {
       allMessages = res.data.map(mapRow);
+      loadedFromSupabase = true;
     }
-  } else {
+  }
+
+  if (!loadedFromSupabase) {
     for (const msgs of memoryRooms.values()) {
       allMessages.push(...msgs);
     }
@@ -152,8 +156,9 @@ export async function appendChatMessage(input: {
     createdAt: new Date().toISOString(),
   };
 
+  let savedToSupabase = false;
   if (isSupabaseEnabled()) {
-    await supabaseRest("chat_messages", {
+    const res = await supabaseRest("chat_messages", {
       method: "POST",
       prefer: "return=minimal",
       body: {
@@ -166,7 +171,10 @@ export async function appendChatMessage(input: {
         created_at: msg.createdAt,
       },
     });
-  } else {
+    savedToSupabase = res.ok;
+  }
+
+  if (!savedToSupabase) {
     const existing = memoryRooms.get(msg.roomId) ?? [];
     memoryRooms.set(msg.roomId, [...existing, msg]);
   }

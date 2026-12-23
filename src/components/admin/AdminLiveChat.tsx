@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import FoldSend from "@/components/ui/FoldSend";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import type { ChatMessage, ChatRoomSummary } from "@/lib/chat-store";
-import { subscribeRealtimeTopic } from "@/lib/supabase-realtime";
+import {
+  subscribeRealtimeTopic,
+  type TypingEventPayload,
+} from "@/lib/supabase-realtime";
 
 export function AdminLiveChat() {
   const { theme } = useTheme();
@@ -14,6 +18,9 @@ export function AdminLiveChat() {
   const [selectedRoomId, setSelectedRoomId] = useState<string>("");
   const [reply, setReply] = useState("");
   const [wsConnected, setWsConnected] = useState(false);
+  const [typingRooms, setTypingRooms] = useState<Record<string, boolean>>({});
+  const roomSenderRef = useRef<(payload: TypingEventPayload) => void>(() => {});
+  const lastTypingSentRef = useRef(0);
 
   const loadRooms = useCallback(async () => {
     try {
@@ -35,9 +42,12 @@ export function AdminLiveChat() {
   useEffect(() => {
     void loadRooms();
 
-    const unsubscribe = subscribeRealtimeTopic(
+    const sub = subscribeRealtimeTopic(
       "realtime:chat-admin-feed",
       (incoming: ChatMessage) => {
+        if (incoming.sender === "client") {
+          setTypingRooms((prev) => ({ ...prev, [incoming.roomId]: false }));
+        }
         setRooms((prev) => {
           const existing = prev.find((r) => r.roomId === incoming.roomId);
           if (!existing) {
@@ -68,14 +78,36 @@ export function AdminLiveChat() {
     );
 
     const poll = setInterval(() => {
-      if (!wsConnected) void loadRooms();
-    }, 6000);
+      void loadRooms();
+    }, 5000);
 
     return () => {
-      unsubscribe();
+      sub.unsubscribe();
       clearInterval(poll);
     };
-  }, [loadRooms, wsConnected]);
+  }, [loadRooms]);
+
+  useEffect(() => {
+    if (!selectedRoomId) return;
+    const roomSub = subscribeRealtimeTopic(
+      `realtime:chat-room-${selectedRoomId}`,
+      () => {},
+      undefined,
+      (typing) => {
+        if (typing.sender === "client" && typing.roomId === selectedRoomId) {
+          setTypingRooms((prev) => ({
+            ...prev,
+            [selectedRoomId]: typing.isTyping,
+          }));
+        }
+      }
+    );
+    roomSenderRef.current = roomSub.sendTyping;
+    return () => {
+      roomSub.unsubscribe();
+      roomSenderRef.current = () => {};
+    };
+  }, [selectedRoomId]);
 
   const activeRoom = rooms.find((r) => r.roomId === selectedRoomId) ?? null;
 
@@ -136,20 +168,34 @@ export function AdminLiveChat() {
             Balas pesan real-time dari pengunjung halaman layanan.
           </p>
         </div>
-        <span
-          className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
-          style={{
-            backgroundColor: "var(--surface-glass)",
-            border: "1px solid var(--surface-border)",
-            color: "var(--text-primary)",
-          }}
-        >
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadRooms()}
+            className="btn-press cursor-pointer rounded-full px-3 py-1 text-xs font-semibold"
+            style={{
+              backgroundColor: "var(--surface-glass)",
+              border: "1px solid var(--surface-border)",
+              color: "var(--text-primary)",
+            }}
+          >
+            Refresh
+          </button>
           <span
-            className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: wsConnected ? "#34d399" : "#fbbf24" }}
-          />
-          {wsConnected ? "WebSocket Live" : "Sinkronisasi Aktif"}
-        </span>
+            className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+            style={{
+              backgroundColor: "var(--surface-glass)",
+              border: "1px solid var(--surface-border)",
+              color: "var(--text-primary)",
+            }}
+          >
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: wsConnected ? "#34d399" : "#fbbf24" }}
+            />
+            {wsConnected ? "WebSocket Live" : "Sinkronisasi Aktif"}
+          </span>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
@@ -248,6 +294,38 @@ export function AdminLiveChat() {
                     </div>
                   );
                 })}
+                <AnimatePresence>
+                  {typingRooms[activeRoom.roomId] && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="flex justify-start"
+                    >
+                      <div
+                        className="flex items-center gap-1 rounded-2xl px-3.5 py-2.5"
+                        style={{
+                          backgroundColor: "var(--surface-glass)",
+                          border: "1px solid var(--surface-border)",
+                        }}
+                      >
+                        {[0, 1, 2].map((dot) => (
+                          <motion.span
+                            key={dot}
+                            className="inline-block h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: "var(--text-primary)" }}
+                            animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
+                            transition={{
+                              duration: 0.9,
+                              repeat: Infinity,
+                              delay: dot * 0.16,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               <div
@@ -257,7 +335,19 @@ export function AdminLiveChat() {
                 <textarea
                   rows={2}
                   value={reply}
-                  onChange={(e) => setReply(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setReply(val);
+                    const now = Date.now();
+                    if (val.trim().length > 0 && now - lastTypingSentRef.current > 1200) {
+                      lastTypingSentRef.current = now;
+                      roomSenderRef.current({
+                        roomId: activeRoom.roomId,
+                        sender: "admin",
+                        isTyping: true,
+                      });
+                    }
+                  }}
                   placeholder="Tulis balasan untuk pelanggan..."
                   className="w-full resize-none rounded-xl px-3 py-2 text-xs sm:text-sm outline-none"
                   style={{

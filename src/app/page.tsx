@@ -12,6 +12,7 @@ import { getPricingTiers } from "@/lib/pricing-store";
 import { getSiteSettings } from "@/lib/site-settings-store";
 import { siteConfig } from "@/config/site";
 import { SmoothReveal } from "@/components/ui/SmoothReveal";
+import { ServiceLiveChat } from "@/components/chat/ServiceLiveChat";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,7 @@ export default async function HomePage() {
           <FaqSection />
         </SmoothReveal>
       ) : null}
+      <ServiceLiveChat />
     </>
   );
 }

@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     const saved = await appendChatMessage({
       roomId,
       sender: "admin",
-      senderName: "Admin bikin.in",
+      senderName: "Service bikin.in",
       message: message.slice(0, 2000),
     });
 
