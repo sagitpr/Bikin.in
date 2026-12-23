@@ -4,7 +4,6 @@ import {
   ADMIN_GATE_COOKIE_NAME,
   createAdminGateToken,
   getAdminLoginPath,
-  verifyAdminAccessKey,
   verifyAdminGateToken,
   verifyAdminSessionToken,
 } from "@/lib/admin-auth";
@@ -23,7 +22,7 @@ function rewriteToNotFound(request: NextRequest) {
 }
 
 export async function middleware(request: NextRequest) {
-  const { pathname, searchParams } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   const loginPath = getAdminLoginPath();
   const ua = request.headers.get("user-agent") ?? "";
   const sessionToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
@@ -34,7 +33,7 @@ export async function middleware(request: NextRequest) {
     return rewriteToNotFound(request);
   }
 
-  // 2. Gerbang rahasia (ADMIN_LOGIN_PATH + ADMIN_ACCESS_KEY)
+  // 2. Gerbang rahasia (ADMIN_LOGIN_PATH) — sistem otomatis generate gate token
   if (loginPath && pathname === loginPath) {
     const session = await verifyAdminSessionToken(sessionToken, ua);
     if (session) {
@@ -43,29 +42,29 @@ export async function middleware(request: NextRequest) {
       );
     }
 
-    const accessParam = searchParams.get("access");
-    if (accessParam && (await verifyAdminAccessKey(accessParam))) {
-      const newGateToken = await createAdminGateToken(ua);
-      const cleanUrl = new URL(loginPath, request.url);
-      const response = NextResponse.redirect(cleanUrl);
-      response.cookies.set(ADMIN_GATE_COOKIE_NAME, newGateToken, {
+    const gateValid = await verifyAdminGateToken(gateToken, ua);
+    const activeGateToken = gateValid
+      ? (gateToken as string)
+      : await createAdminGateToken(ua);
+
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-admin-gate-token", activeGateToken);
+
+    const response = NextResponse.rewrite(new URL("/login", request.url), {
+      request: { headers: requestHeaders },
+    });
+
+    if (!gateValid) {
+      response.cookies.set(ADMIN_GATE_COOKIE_NAME, activeGateToken, {
         httpOnly: true,
         sameSite: "strict",
         secure: process.env.NODE_ENV === "production",
         path: "/",
         maxAge: 60 * 15,
       });
-      return applySecurityHeaders(response);
     }
 
-    const gateValid = await verifyAdminGateToken(gateToken, ua);
-    if (!gateValid) {
-      return rewriteToNotFound(request);
-    }
-
-    return applySecurityHeaders(
-      NextResponse.rewrite(new URL("/login", request.url))
-    );
+    return applySecurityHeaders(response);
   }
 
   // 3. Endpoint auth admin wajib memiliki gate cookie (kecuali logout)

@@ -30,7 +30,6 @@ function getEnvConfig() {
   const pin = process.env.ADMIN_PIN?.trim() ?? "";
   const secret = process.env.ADMIN_AUTH_SECRET?.trim() ?? "";
   const rawLoginPath = process.env.ADMIN_LOGIN_PATH?.trim() ?? "";
-  const accessKey = process.env.ADMIN_ACCESS_KEY?.trim() ?? "";
 
   const loginPath =
     rawLoginPath && !rawLoginPath.startsWith("/")
@@ -48,8 +47,7 @@ function getEnvConfig() {
     password.length >= 8 &&
     /^\d{6}$/.test(pin) &&
     secret.length >= 24 &&
-    validLoginPath &&
-    accessKey.length >= 12;
+    validLoginPath;
 
   return {
     username,
@@ -57,7 +55,6 @@ function getEnvConfig() {
     pin,
     secret,
     loginPath,
-    accessKey,
     isConfigured,
   };
 }
@@ -299,12 +296,6 @@ export async function verifyAdminSessionToken(
   return payload;
 }
 
-export async function verifyAdminAccessKey(input: string): Promise<boolean> {
-  const cfg = getEnvConfig();
-  if (!cfg.isConfigured || !input) return false;
-  return constantTimeSecretEquals(input.trim(), cfg.accessKey);
-}
-
 export async function createAdminGateToken(userAgent: string): Promise<string> {
   const { secret } = getEnvConfig();
   const now = Math.floor(Date.now() / 1000);
@@ -355,7 +346,10 @@ export async function verifyAdminGateToken(
 export async function getAdminGateValid(): Promise<boolean> {
   const cookieStore = await cookies();
   const headerStore = await headers();
-  const token = cookieStore.get(ADMIN_GATE_COOKIE_NAME)?.value;
+  const token =
+    cookieStore.get(ADMIN_GATE_COOKIE_NAME)?.value ??
+    headerStore.get("x-admin-gate-token") ??
+    undefined;
   const ua = headerStore.get("user-agent") ?? "";
   return verifyAdminGateToken(token, ua);
 }
