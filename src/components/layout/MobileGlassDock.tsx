@@ -25,13 +25,12 @@ const dockItems = [
     ),
   },
   {
-    label: "Masuk",
-    href: "/login",
+    label: "Admin",
+    href: "/admin",
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-        <polyline points="10 17 15 12 10 7" />
-        <line x1="15" x2="3" y1="12" y2="12" />
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
       </svg>
     ),
   },
@@ -39,6 +38,10 @@ const dockItems = [
 
 export function MobileGlassDock() {
   const pathname = usePathname();
+
+  if (!pathname.startsWith("/admin")) {
+    return null;
+  }
 
   return (
     <div className="fixed inset-x-4 bottom-4 z-50 md:hidden">

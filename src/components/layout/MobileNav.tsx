@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  if (!pathname.startsWith("/admin")) {
+    return null;
+  }
 
   return (
     <div className="md:hidden">
