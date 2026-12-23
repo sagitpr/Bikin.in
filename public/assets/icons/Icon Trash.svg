@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Icon Trash Delete">
+  <defs>
+    <linearGradient id="glassFill" x1="22" y1="18" x2="106" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.86"/>
+      <stop offset="50%" stop-color="#D4EAFF" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#76B4FF" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="rimLight" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="50%" stop-color="#BBE0FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#042454" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)">
+    <!-- Handle -->
+    <path d="M48 28 V21 C48 17.686 50.686 15 54 15 H74 C77.314 15 80 17.686 80 21 V28" stroke="url(#rimLight)" stroke-width="6" stroke-linecap="round"/>
+    <!-- Lid bar -->
+    <rect x="20" y="28" width="88" height="12" rx="6" fill="url(#glassFill)" stroke="url(#rimLight)" stroke-width="2"/>
+    <!-- Can body -->
+    <path d="M30 40 H98 L92 100 C91.2 106.8 85.4 112 78.6 112 H49.4 C42.6 112 36.8 106.8 36 100 L30 40 Z"
+          fill="url(#glassFill)" stroke="url(#rimLight)" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Gloss sheen -->
+    <path d="M34 44 H54 L51 106 H43 C39 106 37 102 36.5 98 L34 44 Z" fill="#FFFFFF" fill-opacity="0.22"/>
+    <!-- Inner ridges -->
+    <rect x="49" y="54" width="6" height="42" rx="3" fill="#FFFFFF" fill-opacity="0.82"/>
+    <rect x="61" y="54" width="6" height="42" rx="3" fill="#FFFFFF" fill-opacity="0.82"/>
+    <rect x="73" y="54" width="6" height="42" rx="3" fill="#FFFFFF" fill-opacity="0.82"/>
+  </g>
+</svg>

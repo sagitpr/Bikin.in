@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Icon Hide Password">
+  <defs>
+    <linearGradient id="glassEye" x1="12" y1="30" x2="116" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#D4EAFF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#76B4FF" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="rimLight" x1="12" y1="22" x2="116" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="50%" stop-color="#BBE0FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#042454" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)">
+    <path d="M12 64 C24 38 42.5 28 64 28 C85.5 28 104 38 116 64 C104 90 85.5 100 64 100 C42.5 100 24 90 12 64 Z"
+          fill="url(#glassEye)" stroke="url(#rimLight)" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="64" cy="64" r="19" fill="#FFFFFF" fill-opacity="0.36" stroke="url(#rimLight)" stroke-width="1.6"/>
+    <!-- Diagonal glass slash -->
+    <line x1="22" y1="22" x2="106" y2="106" stroke="url(#rimLight)" stroke-width="11" stroke-linecap="round"/>
+  </g>
+</svg>

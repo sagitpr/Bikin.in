@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 40" fill="none" role="img" aria-label="bikin.in">
+  <text
+    x="88"
+    y="30"
+    text-anchor="end"
+    fill="#FFFFFF"
+    font-family="'Segoe UI', Arial, Helvetica, sans-serif"
+    font-size="33"
+    font-weight="800"
+    letter-spacing="-1.5"
+  >
+    bikin.
+  </text>
+  <rect x="92" y="3" width="36" height="34" rx="7" fill="#FFFFFF" />
+  <circle cx="102" cy="12" r="2.5" fill="#0A56B8" />
+  <rect x="99.8" y="16.5" width="4.4" height="13.5" rx="1" fill="#0A56B8" />
+  <path
+    d="M107.8 16.5H111.8V18.4C112.7 17.1 114.2 16.2 116.1 16.2C119.1 16.2 121.1 18.2 121.1 21.6V30H116.8V22.5C116.8 20.8 115.9 19.8 114.5 19.8C113 19.8 112.1 20.9 112.1 22.6V30H107.8V16.5Z"
+    fill="#0A56B8"
+  />
+</svg>

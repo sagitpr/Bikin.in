@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Icon Notification">
+  <defs>
+    <linearGradient id="bellGlass" x1="22" y1="16" x2="106" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.86"/>
+      <stop offset="50%" stop-color="#D4EAFF" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#76B4FF" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="82" y1="18" x2="106" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD6B0" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#F59E42" stop-opacity="0.90"/>
+    </linearGradient>
+    <linearGradient id="rimLight" x1="22" y1="16" x2="106" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="50%" stop-color="#BBE0FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#042454" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)">
+    <!-- Bell clapper -->
+    <circle cx="64" cy="104" r="10" fill="url(#bellGlass)" stroke="url(#rimLight)" stroke-width="2"/>
+    <!-- Sculpted bell body -->
+    <path d="M64 16 C45.222 16 30 31.222 30 50 V66 C30 74.5 24.5 81.2 19.2 85.4 C16.3 87.7 17.9 92.5 21.7 92.5 H106.3 C110.1 92.5 111.7 87.7 108.8 85.4 C103.5 81.2 98 74.5 98 66 V50 C98 31.222 82.778 16 64 16 Z"
+          fill="url(#bellGlass)" stroke="url(#rimLight)" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Gloss arc -->
+    <path d="M40 48 C40 33 50 22 64 21 C54 27 48 37 47 52 C44 53 41 51 40 48 Z" fill="#FFFFFF" fill-opacity="0.38"/>
+    <!-- Soft amber notification dot -->
+    <circle cx="94" cy="29" r="11" fill="url(#badgeGrad)" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+# bikin.in
+
+> Agency konsultan bisnis & eksekusi project/tugas lintas kategori (Makalah & Dokumen, Web Development, UI/UX Design, Mobile Apps, Machine Learning, Data Science, dan IoT Project) di Indonesia.
+
+## Halaman Utama
+- `/` — Profil agency bikin.in, ringkasan layanan, dan akses konsultasi.
+- `/layanan` — Katalog seluruh kategori layanan yang tersedia.
+- `/harga` — Informasi paket dan estimasi biaya pengerjaan.
+- `/cara-order` — Panduan alur pemesanan dan pertanyaan umum (FAQ).
+- `/tentang` — Profil singkat dan standar kualitas layanan bikin.in.
+
+## Kategori Layanan
+- `/layanan/makalah-dokumen` — Penyusunan makalah, esai, proposal, dan laporan bisnis/akademik terstruktur dengan sitasi rapi.
+- `/layanan/web-development` — Pembuatan website profil bisnis, landing page, dan web application custom.
+- `/layanan/ui-ux-design` — Perancangan wireframe, desain antarmuka modern, dan prototype interaktif di Figma.
+- `/layanan/mobile-apps` — Pengembangan aplikasi Android & iOS (Flutter / React Native) untuk bisnis maupun proyek.
+- `/layanan/machine-learning` — Pembuatan model prediksi, klasifikasi, NLP, dan computer vision sesuai dataset klien.
+- `/layanan/data-science` — Pengolahan data, pembersihan dataset, visualisasi dashboard, dan insight bisnis.
+- `/layanan/iot-project` — Jasa konsultasi dan pembuatan proyek berbasis mikrokontroler, sensor, dan integrasi sistem IoT (dipesan sebagai layanan agency, bukan sistem telemetri di dalam website bikin.in).
+
+## Cara Menghubungi & Memesan
+- Pilih kategori layanan di `/layanan` atau baca panduan di `/cara-order`.
+- Kirimkan detail brief, target hasil, dan tenggat waktu melalui tombol Konsultasi / WhatsApp resmi pada website untuk mendapatkan estimasi dari Project Manager.

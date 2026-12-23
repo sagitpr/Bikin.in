@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Icon Web Development">
+  <defs>
+    <linearGradient id="glassCode" x1="16" y1="22" x2="112" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="48%" stop-color="#D4EAFF" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#76B4FF" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="glassSlash" x1="56" y1="18" x2="72" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+      <stop offset="55%" stop-color="#C8E3FF" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#89C0FF" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="rimLight" x1="16" y1="20" x2="112" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="50%" stop-color="#B8DDFF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#042454" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#softShadow)">
+    <!-- Left angle bracket -->
+    <path d="M44 33 L15 64 L44 95" stroke="url(#glassCode)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M44 33 L15 64 L44 95" stroke="url(#rimLight)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M41.5 31.5 L16 59" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Right angle bracket -->
+    <path d="M84 33 L113 64 L84 95" stroke="url(#glassCode)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M84 33 L113 64 L84 95" stroke="url(#rimLight)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M86.5 31.5 L108 55" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Center slash -->
+    <path d="M72 22 L56 106" stroke="url(#glassSlash)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M72 22 L56 106" stroke="url(#rimLight)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M69 24 L61 65" stroke="#FFFFFF" stroke-opacity="0.58" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+</svg>

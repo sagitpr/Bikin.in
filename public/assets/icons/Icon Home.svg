@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Icon Home">
+  <defs>
+    <linearGradient id="glassFill" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="50%" stop-color="#D4EAFF" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#76B4FF" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="rimLight" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="50%" stop-color="#BBE0FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#042454" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)">
+    <!-- House silhouette -->
+    <path d="M56.5 18.6 C60.8 15 67.2 15 71.5 18.6 L109 49.8 C111.5 51.9 113 55 113 58.3 V100 C113 106.627 107.627 112 101 112 H27 C20.373 112 15 106.627 15 100 V58.3 C15 55 16.5 51.9 19 49.8 L56.5 18.6 Z"
+          fill="url(#glassFill)" stroke="url(#rimLight)" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Roof gloss sheen -->
+    <path d="M64 21 L104 54 C84 48 44 48 24 54 L64 21 Z" fill="#FFFFFF" fill-opacity="0.28"/>
+    <!-- Doorway cutout effect -->
+    <rect x="50" y="72" width="28" height="40" rx="10" fill="#FFFFFF" fill-opacity="0.72" stroke="url(#rimLight)" stroke-width="1.6"/>
+  </g>
+</svg>

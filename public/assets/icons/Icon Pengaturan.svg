@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Icon Pengaturan">
+  <defs>
+    <linearGradient id="glassGear" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.86"/>
+      <stop offset="50%" stop-color="#CFE7FF" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#76B4FF" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="rimLight" x1="18" y1="18" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="50%" stop-color="#BBE0FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#042454" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)">
+    <path fill-rule="evenodd" clip-rule="evenodd"
+          d="M56 16 C56 12.686 58.686 10 62 10 H66 C69.314 10 72 12.686 72 16 V22.4 C76.1 23.2 79.9 24.8 83.4 27 L88 22.4 C90.3 20.1 94.1 20.1 96.4 22.4 L105.6 31.6 C107.9 33.9 107.9 37.7 105.6 40 L101 44.6 C103.2 48.1 104.8 51.9 105.6 56 H112 C115.314 56 118 58.686 118 62 V66 C118 69.314 115.314 72 112 72 H105.6 C104.8 76.1 103.2 79.9 101 83.4 L105.6 88 C107.9 90.3 107.9 94.1 105.6 96.4 L96.4 105.6 C94.1 107.9 90.3 107.9 88 105.6 L83.4 101 C79.9 103.2 76.1 104.8 72 105.6 V112 C72 115.314 69.314 118 66 118 H62 C58.686 118 56 115.314 56 112 V105.6 C51.9 104.8 48.1 103.2 44.6 101 L40 105.6 C37.7 107.9 33.9 107.9 31.6 105.6 L22.4 96.4 C20.1 94.1 20.1 90.3 22.4 88 L27 83.4 C24.8 79.9 23.2 76.1 22.4 72 H16 C12.686 72 10 69.314 10 66 V62 C10 58.686 12.686 56 16 56 H22.4 C23.2 51.9 24.8 48.1 27 44.6 L22.4 40 C20.1 37.7 20.1 33.9 22.4 31.6 L31.6 22.4 C33.9 20.1 37.7 20.1 40 22.4 L44.6 27 C48.1 24.8 51.9 23.2 56 22.4 V16 Z M64 46 C54.059 46 46 54.059 46 64 C46 73.941 54.059 82 64 82 C73.941 82 82 73.941 82 64 C82 54.059 73.941 46 64 46 Z"
+          fill="url(#glassGear)" stroke="url(#rimLight)" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="64" cy="64" r="24" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Icon Dashboard">
+  <defs>
+    <linearGradient id="glassFill" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="50%" stop-color="#D4EAFF" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#76B4FF" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="rimLight" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="50%" stop-color="#BBE0FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#042454" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)">
+    <rect x="18" y="18" width="42" height="50" rx="12" fill="url(#glassFill)" stroke="url(#rimLight)" stroke-width="2"/>
+    <rect x="68" y="18" width="42" height="30" rx="12" fill="url(#glassFill)" stroke="url(#rimLight)" stroke-width="2"/>
+    <rect x="18" y="76" width="42" height="34" rx="12" fill="url(#glassFill)" fill-opacity="0.82" stroke="url(#rimLight)" stroke-width="2"/>
+    <rect x="68" y="56" width="42" height="54" rx="12" fill="url(#glassFill)" stroke="url(#rimLight)" stroke-width="2"/>
+    <path d="M29 22 H49 C53 22 56 25 56 29 V36 C45 33 33 34 22 40 V29 C22 25 25 22 29 22 Z" fill="#FFFFFF" fill-opacity="0.28"/>
+    <path d="M79 60 H99 C103 60 106 63 106 67 V75 C94 72 82 74 72 79 V67 C72 63 75 60 79 60 Z" fill="#FFFFFF" fill-opacity="0.24"/>
+  </g>
+</svg>

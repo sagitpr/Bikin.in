@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Icon Show Password">
+  <defs>
+    <linearGradient id="glassEye" x1="12" y1="30" x2="116" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="50%" stop-color="#D4EAFF" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#76B4FF" stop-opacity="0.20"/>
+    </linearGradient>
+    <radialGradient id="irisGlow" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="58%" stop-color="#C8E4FF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#76B4FF" stop-opacity="0.38"/>
+    </radialGradient>
+    <linearGradient id="rimLight" x1="12" y1="30" x2="116" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="50%" stop-color="#BBE0FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#042454" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)">
+    <path d="M12 64 C24 38 42.5 28 64 28 C85.5 28 104 38 116 64 C104 90 85.5 100 64 100 C42.5 100 24 90 12 64 Z"
+          fill="url(#glassEye)" stroke="url(#rimLight)" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="64" cy="64" r="21" fill="url(#irisGlow)" stroke="url(#rimLight)" stroke-width="1.8"/>
+    <circle cx="64" cy="64" r="9" fill="#FFFFFF" fill-opacity="0.94"/>
+    <circle cx="56" cy="56" r="4" fill="#FFFFFF" fill-opacity="0.96"/>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Icon Tema White">
+  <defs>
+    <radialGradient id="sunCore" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="52%" stop-color="#E6F2FF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#A8CEFF" stop-opacity="0.38"/>
+    </radialGradient>
+    <linearGradient id="rimLight" x1="20" y1="20" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="50%" stop-color="#C8E3FF" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#042454" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#softShadow)">
+    <!-- Standalone rounded liquid-glass rays -->
+    <g stroke="url(#rimLight)" stroke-width="7.5" stroke-linecap="round">
+      <line x1="64" y1="14" x2="64" y2="27"/>
+      <line x1="64" y1="101" x2="64" y2="114"/>
+      <line x1="14" y1="64" x2="27" y2="64"/>
+      <line x1="101" y1="64" x2="114" y2="64"/>
+      <line x1="28.6" y1="28.6" x2="37.8" y2="37.8"/>
+      <line x1="90.2" y1="90.2" x2="99.4" y2="99.4"/>
+      <line x1="99.4" y1="28.6" x2="90.2" y2="37.8"/>
+      <line x1="37.8" y1="90.2" x2="28.6" y2="99.4"/>
+    </g>
+
+    <!-- Central liquid-glass sun sphere -->
+    <circle cx="64" cy="64" r="26" fill="url(#sunCore)" stroke="url(#rimLight)" stroke-width="2.2"/>
+
+    <!-- Top curved specular gloss -->
+    <path d="M47 56 C49 46 57 41 66 41 C72 41 77 43 81 47 C72 45 58 47 47 56 Z"
+          fill="#FFFFFF" fill-opacity="0.58"/>
+  </g>
+</svg>
