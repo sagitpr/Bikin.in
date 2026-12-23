@@ -5,6 +5,9 @@ import type { PricingTier } from "@/types/service";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "pricing-tiers.json");
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit cache di RAM
+
+let memoryCache: { data: PricingTier[]; expiresAt: number } | null = null;
 
 async function ensurePricingFile(): Promise<void> {
   try {
@@ -20,14 +23,20 @@ async function ensurePricingFile(): Promise<void> {
 }
 
 export async function getPricingTiers(): Promise<PricingTier[]> {
+  const now = Date.now();
+  if (memoryCache && memoryCache.expiresAt > now) {
+    return memoryCache.data;
+  }
+
   try {
     await ensurePricingFile();
     const raw = await fs.readFile(DATA_FILE, "utf-8");
     const parsed = JSON.parse(raw) as unknown;
-    if (Array.isArray(parsed)) {
-      return parsed as PricingTier[];
-    }
-    return pricingTiers;
+    const data = Array.isArray(parsed)
+      ? (parsed as PricingTier[])
+      : pricingTiers;
+    memoryCache = { data, expiresAt: now + CACHE_TTL_MS };
+    return data;
   } catch {
     return pricingTiers;
   }
@@ -36,6 +45,7 @@ export async function getPricingTiers(): Promise<PricingTier[]> {
 export async function savePricingTiers(tiers: PricingTier[]): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.writeFile(DATA_FILE, JSON.stringify(tiers, null, 2), "utf-8");
+  memoryCache = { data: tiers, expiresAt: Date.now() + CACHE_TTL_MS };
 }
 
 export async function updatePricingTier(

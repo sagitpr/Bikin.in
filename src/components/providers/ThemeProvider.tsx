@@ -108,6 +108,23 @@ export function ThemeProvider({
   const [theme, setThemeState] = useState<ThemeMode>(initialTheme);
 
   useEffect(() => {
+    try {
+      const stored = localStorage.getItem(THEME_STORAGE_KEY);
+      if (stored === "white" || stored === "blue") {
+        setThemeState(stored);
+        document.documentElement.setAttribute("data-theme", stored);
+        return;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    const domTheme = document.documentElement.getAttribute("data-theme");
+    if (domTheme === "white" || domTheme === "blue") {
+      setThemeState(domTheme);
+    }
+  }, []);
+
+  useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 

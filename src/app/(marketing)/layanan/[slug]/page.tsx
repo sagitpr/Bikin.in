@@ -12,6 +12,8 @@ import {
   buildServiceJsonLd,
 } from "@/lib/seo";
 
+export const revalidate = 300;
+
 interface ServiceDetailPageProps {
   params: Promise<{ slug: string }>;
 }

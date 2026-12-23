@@ -6,14 +6,32 @@ const isVercelPreview =
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 7, // 7 hari cache gambar teroptimasi
   },
   async headers() {
-    if (!isVercelPreview) {
-      return [];
-    }
-
-    return [
+    const rules = [
       {
+        source: "/assets/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
+      },
+      {
+        source: "/(layanan|layanan/.*|order|harga|cara-order|tentang)?",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=300, stale-while-revalidate=3600",
+          },
+        ],
+      },
+    ];
+
+    if (isVercelPreview) {
+      rules.push({
         source: "/:path*",
         headers: [
           {
@@ -21,8 +39,10 @@ const nextConfig: NextConfig = {
             value: "noindex, nofollow",
           },
         ],
-      },
-    ];
+      });
+    }
+
+    return rules;
   },
 };
 

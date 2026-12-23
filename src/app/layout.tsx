@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
-import {
-  ThemeProvider,
-  type ThemeMode,
-} from "@/components/providers/ThemeProvider";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { LiquidCursorSplash } from "@/components/ui/LiquidCursorSplash";
@@ -51,21 +47,23 @@ export const metadata: Metadata = {
     : { index: true, follow: true },
 };
 
-export default async function RootLayout({
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('bikin_theme');if(!t){var m=document.cookie.match(/(?:^|; )bikin_theme=([^;]+)/);t=m?m[1]:'';}if(t==='white'||t==='blue'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`;
+
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-  const savedTheme = cookieStore.get("bikin_theme")?.value;
-  const initialTheme: ThemeMode = savedTheme === "white" ? "white" : "blue";
-
   return (
     <html
       lang="id"
-      data-theme={initialTheme}
+      data-theme="blue"
+      suppressHydrationWarning
       className={plusJakartaSans.variable}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
         className="min-h-screen flex flex-col font-sans antialiased theme-transition"
         style={{
@@ -73,7 +71,7 @@ export default async function RootLayout({
           color: "var(--text-primary)",
         }}
       >
-        <ThemeProvider initialTheme={initialTheme}>
+        <ThemeProvider initialTheme="blue">
           <ScrollProgress />
           <LiquidCursorSplash />
           <ThemeClickSpark>

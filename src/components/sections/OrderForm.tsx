@@ -9,7 +9,8 @@ export function OrderForm() {
   const isWhite = theme === "white";
 
   const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
+  const [email, setEmail] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [deadline, setDeadline] = useState("");
   const [brief, setBrief] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -19,7 +20,7 @@ export function OrderForm() {
     const response = await fetch("/api/order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, contact, deadline, brief }),
+      body: JSON.stringify({ name, email, whatsapp, deadline, brief }),
     });
     if (!response.ok) {
       const data = (await response.json().catch(() => null)) as {
@@ -35,7 +36,10 @@ export function OrderForm() {
       aria-labelledby="order-form-heading"
       className="glass-card rounded-2xl p-6 sm:p-8 theme-transition shadow-lg"
     >
-      <div className="mb-6 pb-4" style={{ borderBottom: "1px solid var(--surface-border)" }}>
+      <div
+        className="mb-6 pb-4"
+        style={{ borderBottom: "1px solid var(--surface-border)" }}
+      >
         <h2
           id="order-form-heading"
           className="text-lg font-bold tracking-tight sm:text-xl"
@@ -47,7 +51,8 @@ export function OrderForm() {
           className="mt-1 text-xs sm:text-sm"
           style={{ color: "var(--text-secondary)" }}
         >
-          Ceritakan kebutuhan Anda secara singkat—tim Project Manager kami akan merespons dengan estimasi biaya &amp; timeline.
+          Ceritakan kebutuhan Anda secara singkat—tim Project Manager kami akan
+          merespons dengan estimasi biaya &amp; timeline.
         </p>
       </div>
 
@@ -79,20 +84,21 @@ export function OrderForm() {
 
         <div>
           <label
-            htmlFor="order-contact"
+            htmlFor="order-email"
             className="block text-xs font-semibold uppercase tracking-wider"
             style={{ color: "var(--text-secondary)" }}
           >
-            Email / No. WhatsApp
+            Email
           </label>
           <input
-            id="order-contact"
-            type="text"
+            id="order-email"
+            type="email"
             required
             aria-required="true"
-            value={contact}
-            onChange={(e) => setContact(e.target.value)}
-            placeholder="email@domain.com / 08xxx"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="nama@email.com"
             className="mt-2 w-full rounded-xl px-4 py-2.5 text-sm outline-none transition-shadow focus:ring-2 focus:ring-current/25"
             style={{
               backgroundColor: "var(--surface-glass)",
@@ -102,7 +108,34 @@ export function OrderForm() {
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
+          <label
+            htmlFor="order-whatsapp"
+            className="block text-xs font-semibold uppercase tracking-wider"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            No. WhatsApp
+          </label>
+          <input
+            id="order-whatsapp"
+            type="tel"
+            inputMode="tel"
+            required
+            aria-required="true"
+            autoComplete="tel"
+            value={whatsapp}
+            onChange={(e) => setWhatsapp(e.target.value)}
+            placeholder="08xxxxxxxxxx"
+            className="mt-2 w-full rounded-xl px-4 py-2.5 text-sm outline-none transition-shadow focus:ring-2 focus:ring-current/25"
+            style={{
+              backgroundColor: "var(--surface-glass)",
+              border: "1px solid var(--surface-border)",
+              color: "var(--text-primary)",
+            }}
+          />
+        </div>
+
+        <div>
           <label
             htmlFor="order-deadline"
             className="block text-xs font-semibold uppercase tracking-wider"
@@ -164,9 +197,12 @@ export function OrderForm() {
         <FoldSend
           onSend={handleSend}
           onSuccess={() => {
-            setFeedback("Brief berhasil dikirim. Tim bikin.in akan segera menghubungi Anda.");
+            setFeedback(
+              "Brief berhasil dikirim. Konfirmasi telah dikirim ke email Anda dan tim bikin.in akan segera menghubungi via WhatsApp/email."
+            );
             setName("");
-            setContact("");
+            setEmail("");
+            setWhatsapp("");
             setDeadline("");
             setBrief("");
           }}
@@ -174,7 +210,7 @@ export function OrderForm() {
             setFeedback(
               err instanceof Error
                 ? err.message
-                : "Pastikan nama, kontak, dan brief sudah diisi."
+                : "Pastikan nama, email, no. WhatsApp, dan brief sudah diisi."
             );
           }}
           label="Kirim Brief"
