@@ -1,5 +1,11 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/assets/logo/Bikin%20In%20Logo%20White.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="public/assets/logo/Bikin%20In%20Logo%20Blue.svg" />
+  <img alt="Logo bikin.in" src="public/assets/logo/Bikin%20In%20Logo%20Blue.svg" width="220" />
+</picture>
+
 # bikin.in
 
 **Agency Konsultan & Eksekusi Project Digital**
