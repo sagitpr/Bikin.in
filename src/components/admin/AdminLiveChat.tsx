@@ -33,6 +33,11 @@ export function AdminLiveChat() {
       if (data.ok && Array.isArray(data.rooms)) {
         setRooms(data.rooms);
         setSelectedRoomId((prev) => prev || data.rooms![0]?.roomId || "");
+        const nextTyping: Record<string, boolean> = {};
+        for (const r of data.rooms) {
+          if (r.clientTyping) nextTyping[r.roomId] = true;
+        }
+        setTypingRooms((prev) => ({ ...prev, ...nextTyping }));
       }
     } catch {
       // Ignore transient errors
@@ -79,7 +84,7 @@ export function AdminLiveChat() {
 
     const poll = setInterval(() => {
       void loadRooms();
-    }, 5000);
+    }, 2500);
 
     return () => {
       sub.unsubscribe();
@@ -247,23 +252,25 @@ export function AdminLiveChat() {
           {activeRoom ? (
             <>
               <div
-                className="pb-3"
+                className="flex items-center justify-between pb-3"
                 style={{ borderBottom: "1px solid var(--surface-border)" }}
               >
-                <p
-                  className="text-sm font-bold"
-                  style={{ color: "var(--text-primary)" }}
-                >
-                  {activeRoom.clientName}
-                </p>
-                {activeRoom.serviceSlug && (
+                <div>
                   <p
-                    className="text-[11px]"
-                    style={{ color: "var(--text-secondary)" }}
+                    className="text-sm font-bold"
+                    style={{ color: "var(--text-primary)" }}
                   >
-                    Halaman: /layanan/{activeRoom.serviceSlug}
+                    {activeRoom.clientName}
                   </p>
-                )}
+                  {activeRoom.serviceSlug && (
+                    <p
+                      className="text-[11px]"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
+                      Halaman: /layanan/{activeRoom.serviceSlug}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="my-3 flex max-h-[260px] flex-1 flex-col gap-2 overflow-y-auto pr-1">
@@ -346,6 +353,14 @@ export function AdminLiveChat() {
                         sender: "admin",
                         isTyping: true,
                       });
+                      void fetch("/api/admin/chat", {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          roomId: activeRoom.roomId,
+                          isTyping: true,
+                        }),
+                      }).catch(() => {});
                     }
                   }}
                   placeholder="Tulis balasan untuk pelanggan..."

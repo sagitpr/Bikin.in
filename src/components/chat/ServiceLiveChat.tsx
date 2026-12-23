@@ -34,15 +34,15 @@ function getOrCreateRoomId(): string {
 
 function TypingDots() {
   return (
-    <div className="flex items-center gap-1 py-1">
+    <div className="flex items-center gap-1 py-0.5">
       {[0, 1, 2].map((dot) => (
         <motion.span
           key={dot}
           className="inline-block h-1.5 w-1.5 rounded-full"
           style={{ backgroundColor: "var(--text-primary)" }}
-          animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
+          animate={{ y: [0, -4, 0], opacity: [0.35, 1, 0.35] }}
           transition={{
-            duration: 0.9,
+            duration: 0.85,
             repeat: Infinity,
             delay: dot * 0.16,
             ease: "easeInOut",
@@ -66,8 +66,8 @@ export function ServiceLiveChat({
   const [senderName, setSenderName] = useState<string>("");
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [wsConnected, setWsConnected] = useState(false);
   const [adminTyping, setAdminTyping] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const listEndRef = useRef<HTMLDivElement>(null);
   const sendTypingRef = useRef<(payload: TypingEventPayload) => void>(() => {});
@@ -99,9 +99,15 @@ export function ServiceLiveChat({
         const data = (await res.json()) as {
           ok?: boolean;
           messages?: ChatMessage[];
+          adminTyping?: boolean;
         };
-        if (!cancelled && data.ok && Array.isArray(data.messages)) {
-          setMessages(data.messages);
+        if (!cancelled && data.ok) {
+          if (Array.isArray(data.messages)) {
+            setMessages(data.messages);
+          }
+          if (typeof data.adminTyping === "boolean") {
+            setAdminTyping(data.adminTyping);
+          }
         }
       } catch {
         // Ignore transient fetch errors
@@ -120,7 +126,7 @@ export function ServiceLiveChat({
           prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
         );
       },
-      setWsConnected,
+      undefined,
       (typing) => {
         if (typing.sender === "admin" && typing.roomId === roomId) {
           setAdminTyping(typing.isTyping);
@@ -128,7 +134,7 @@ export function ServiceLiveChat({
           if (typing.isTyping) {
             typingTimeoutRef.current = setTimeout(
               () => setAdminTyping(false),
-              2600
+              3500
             );
           }
         }
@@ -136,20 +142,20 @@ export function ServiceLiveChat({
     );
     sendTypingRef.current = sub.sendTyping;
 
-    const fallbackPoll = setInterval(() => {
-      if (open && !wsConnected) {
+    const syncPoll = setInterval(() => {
+      if (open) {
         void fetchMessages();
       }
-    }, 5000);
+    }, 2500);
 
     return () => {
       cancelled = true;
       sub.unsubscribe();
       sendTypingRef.current = () => {};
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-      clearInterval(fallbackPoll);
+      clearInterval(syncPoll);
     };
-  }, [roomId, open, wsConnected]);
+  }, [roomId, open]);
 
   useEffect(() => {
     if (open) {
@@ -159,20 +165,35 @@ export function ServiceLiveChat({
 
   const handleDraftChange = (value: string) => {
     setDraft(value);
+    setFormError(null);
     const now = Date.now();
     if (roomId && value.trim().length > 0 && now - lastTypingSentRef.current > 1200) {
       lastTypingSentRef.current = now;
       sendTypingRef.current({ roomId, sender: "client", isTyping: true });
+      void fetch("/api/chat", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomId, isTyping: true }),
+      }).catch(() => {});
     }
   };
 
   const handleSend = async () => {
-    const text = draft.trim();
-    if (!text || !roomId) {
-      throw new Error("Tulis pesan terlebih dahulu.");
+    setFormError(null);
+    const cleanName = senderName.trim();
+    if (cleanName.length < 2) {
+      const msg = "Masukkan nama lengkap Anda terlebih dahulu.";
+      setFormError(msg);
+      throw new Error(msg);
     }
 
-    const cleanName = senderName.trim() || "Pengunjung";
+    const text = draft.trim();
+    if (!text || !roomId) {
+      const msg = "Tulis pesan terlebih dahulu.";
+      setFormError(msg);
+      throw new Error(msg);
+    }
+
     try {
       localStorage.setItem(NAME_STORAGE_KEY, cleanName);
     } catch {
@@ -193,7 +214,12 @@ export function ServiceLiveChat({
     });
 
     if (!res.ok) {
-      throw new Error("Gagal mengirim pesan.");
+      const errData = (await res.json().catch(() => null)) as {
+        message?: string;
+      } | null;
+      const msg = errData?.message ?? "Gagal mengirim pesan.";
+      setFormError(msg);
+      throw new Error(msg);
     }
 
     const data = (await res.json()) as { ok?: boolean; message?: ChatMessage };
@@ -240,20 +266,12 @@ export function ServiceLiveChat({
               style={{ borderBottom: "1px solid var(--surface-border)" }}
             >
               <div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className="inline-block h-2 w-2 rounded-full"
-                    style={{
-                      backgroundColor: wsConnected ? "#34d399" : "#fbbf24",
-                    }}
-                  />
-                  <p
-                    className="text-sm font-bold"
-                    style={{ color: "var(--text-primary)" }}
-                  >
-                    Service bikin.in
-                  </p>
-                </div>
+                <p
+                  className="text-sm font-bold"
+                  style={{ color: "var(--text-primary)" }}
+                >
+                  Service bikin.in
+                </p>
                 <p
                   className="mt-0.5 text-[11px]"
                   style={{ color: "var(--text-secondary)" }}
@@ -296,8 +314,8 @@ export function ServiceLiveChat({
                   className="my-auto text-center text-xs leading-relaxed"
                   style={{ color: "var(--text-secondary)" }}
                 >
-                  Halo! Tanyakan kebutuhan tugas atau proyek Anda di sini—tim
-                  kami akan membalas secara real-time.
+                  Halo! Masukkan nama Anda dan tanyakan kebutuhan tugas atau
+                  proyek Anda di sini.
                 </p>
               ) : (
                 messages.map((msg) => {
@@ -373,9 +391,13 @@ export function ServiceLiveChat({
             >
               <input
                 type="text"
+                required
                 value={senderName}
-                onChange={(e) => setSenderName(e.target.value)}
-                placeholder="Nama Anda (opsional)"
+                onChange={(e) => {
+                  setSenderName(e.target.value);
+                  setFormError(null);
+                }}
+                placeholder="Nama Lengkap Anda (wajib)"
                 className="w-full rounded-xl px-3 py-1.5 text-xs outline-none"
                 style={{
                   backgroundColor: "var(--surface-glass)",
@@ -414,6 +436,11 @@ export function ServiceLiveChat({
                   />
                 </div>
               </div>
+              {formError && (
+                <p className="text-[11px] font-medium text-rose-300">
+                  {formError}
+                </p>
+              )}
             </div>
           </motion.div>
         )}

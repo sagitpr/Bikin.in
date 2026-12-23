@@ -35,7 +35,7 @@ export async function middleware(request: NextRequest) {
     return rewriteToNotFound(request);
   }
 
-  // 2. Gerbang rahasia (ADMIN_LOGIN_PATH) — sistem otomatis generate gate cookie
+  // 2. Gerbang rahasia (ADMIN_LOGIN_PATH) — langsung rewrite ke /login tanpa self-redirect
   if (loginPath && cleanPath === loginPath) {
     const session = await verifyAdminSessionToken(sessionToken, ua);
     if (session) {
@@ -45,22 +45,28 @@ export async function middleware(request: NextRequest) {
     }
 
     const gateValid = await verifyAdminGateToken(gateToken, ua);
+    const activeGateToken = gateValid
+      ? (gateToken as string)
+      : await createAdminGateToken(ua);
+
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-admin-gate-token", activeGateToken);
+
+    const response = NextResponse.rewrite(new URL("/login", request.url), {
+      request: { headers: requestHeaders },
+    });
+
     if (!gateValid) {
-      const freshGateToken = await createAdminGateToken(ua);
-      const response = NextResponse.redirect(new URL(loginPath, request.url));
-      response.cookies.set(ADMIN_GATE_COOKIE_NAME, freshGateToken, {
+      response.cookies.set(ADMIN_GATE_COOKIE_NAME, activeGateToken, {
         httpOnly: true,
-        sameSite: "strict",
+        sameSite: "lax",
         secure: process.env.NODE_ENV === "production",
         path: "/",
         maxAge: 60 * 15,
       });
-      return applySecurityHeaders(response);
     }
 
-    return applySecurityHeaders(
-      NextResponse.rewrite(new URL("/login", request.url))
-    );
+    return applySecurityHeaders(response);
   }
 
   // 3. Endpoint auth admin wajib memiliki gate cookie (kecuali logout)

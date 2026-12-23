@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
-import { appendChatMessage, getAllChatRooms } from "@/lib/chat-store";
+import {
+  appendChatMessage,
+  broadcastTypingEvent,
+  getAllChatRooms,
+  setTypingState,
+} from "@/lib/chat-store";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +44,7 @@ export async function POST(request: Request) {
       );
     }
 
+    setTypingState(roomId, "admin", false);
     const saved = await appendChatMessage({
       roomId,
       sender: "admin",
@@ -55,5 +61,27 @@ export async function POST(request: Request) {
       { ok: false, message: "Permintaan tidak valid." },
       { status: 400 }
     );
+  }
+}
+
+export async function PATCH(request: Request) {
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
+  }
+
+  try {
+    const body = (await request.json()) as {
+      roomId?: string;
+      isTyping?: boolean;
+    };
+    const roomId = body.roomId?.trim() ?? "";
+    if (!roomId) {
+      return NextResponse.json({ ok: false }, { status: 400 });
+    }
+    await broadcastTypingEvent(roomId, "admin", Boolean(body.isTyping));
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 400 });
   }
 }

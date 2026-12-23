@@ -18,6 +18,7 @@ export interface ChatRoomSummary {
   serviceSlug?: string;
   lastMessage: string;
   lastAt: string;
+  clientTyping?: boolean;
   messages: ChatMessage[];
 }
 
@@ -32,6 +33,69 @@ interface SupabaseChatRow {
 }
 
 const memoryRooms = new Map<string, ChatMessage[]>();
+const typingMap = new Map<string, number>(); // key: `${roomId}:${sender}`, value: expiresAt
+
+export function setTypingState(
+  roomId: string,
+  sender: ChatSender,
+  isTyping: boolean
+): void {
+  const key = `${roomId}:${sender}`;
+  if (isTyping) {
+    typingMap.set(key, Date.now() + 3500);
+  } else {
+    typingMap.delete(key);
+  }
+}
+
+export function isTypingActive(roomId: string, sender: ChatSender): boolean {
+  const key = `${roomId}:${sender}`;
+  const exp = typingMap.get(key) ?? 0;
+  if (exp > Date.now()) return true;
+  typingMap.delete(key);
+  return false;
+}
+
+export async function broadcastTypingEvent(
+  roomId: string,
+  sender: ChatSender,
+  isTyping: boolean
+): Promise<void> {
+  setTypingState(roomId, sender, isTyping);
+  const { url, secretKey, enabled } = getSupabaseConfig();
+  if (!enabled) return;
+
+  const headers: Record<string, string> = {
+    apikey: secretKey,
+    "Content-Type": "application/json",
+  };
+  if (!secretKey.startsWith("sb_")) {
+    headers["Authorization"] = `Bearer ${secretKey}`;
+  }
+
+  try {
+    await fetch(`${url}/realtime/v1/api/broadcast`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        messages: [
+          {
+            topic: `chat-room-${roomId}`,
+            event: "typing",
+            payload: { roomId, sender, isTyping },
+          },
+          {
+            topic: "chat-admin-feed",
+            event: "typing",
+            payload: { roomId, sender, isTyping },
+          },
+        ],
+      }),
+    });
+  } catch {
+    // Ignore broadcast failures
+  }
+}
 
 function mapRow(row: SupabaseChatRow): ChatMessage {
   return {
@@ -127,10 +191,11 @@ export async function getAllChatRooms(): Promise<ChatRoomSummary[]> {
     const firstClient = msgs.find((m) => m.sender === "client");
     summaries.push({
       roomId,
-      clientName: firstClient?.senderName || "Pengunjung",
+      clientName: firstClient?.senderName || "Klien",
       serviceSlug: firstClient?.serviceSlug ?? last?.serviceSlug,
       lastMessage: last?.message ?? "",
       lastAt: last?.createdAt ?? "",
+      clientTyping: isTypingActive(roomId, "client"),
       messages: msgs,
     });
   }
