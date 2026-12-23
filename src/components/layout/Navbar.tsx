@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
-import { MobileNav } from "@/components/layout/MobileNav";
 
 export function Navbar() {
   return (
@@ -17,7 +16,6 @@ export function Navbar() {
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <ThemeSwitcher />
-          <MobileNav />
         </div>
       </div>
     </header>

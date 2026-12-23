@@ -19,30 +19,26 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
       clientEmail?: string;
-      clientName?: string;
-      projectTitle?: string;
-      statusLabel?: string;
-      progressNote?: string;
+      subject?: string;
+      message?: string;
     };
 
     const clientEmail = body.clientEmail?.trim() ?? "";
-    const clientName = body.clientName?.trim() || "Klien";
-    const projectTitle = body.projectTitle?.trim() ?? "";
-    const statusLabel = body.statusLabel?.trim() || "Sedang Dikerjakan";
-    const progressNote = body.progressNote?.trim() ?? "";
+    const subject = body.subject?.trim() ?? "";
+    const message = body.message?.trim() ?? "";
 
     if (!isValidEmail(clientEmail)) {
       return NextResponse.json(
-        { ok: false, message: "Alamat email klien tidak valid." },
+        { ok: false, message: "Alamat email pelanggan tidak valid." },
         { status: 400 }
       );
     }
 
-    if (!projectTitle || !progressNote) {
+    if (!subject || !message) {
       return NextResponse.json(
         {
           ok: false,
-          message: "Nama proyek dan catatan progres wajib diisi.",
+          message: "Subjek dan isi pesan wajib diisi.",
         },
         { status: 400 }
       );
@@ -52,34 +48,12 @@ export async function POST(request: Request) {
 
     const result = await sendEmail({
       to: clientEmail,
-      subject: `[Update Progres] ${projectTitle} — ${statusLabel} | bikin.in`,
+      subject,
       replyTo: adminEmail,
-      text: [
-        `Halo ${clientName},`,
-        ``,
-        `Berikut pembaruan progres proyek Anda di bikin.in:`,
-        `Proyek: ${projectTitle}`,
-        `Status Saat Ini: ${statusLabel}`,
-        ``,
-        `Catatan Progres:`,
-        progressNote,
-        ``,
-        `Jika ada masukan atau revisi, silakan balas langsung email ini (${adminEmail}).`,
-        ``,
-        `Salam,`,
-        `Tim bikin.in`,
-      ].join("\n"),
+      text: message,
       html: `
-        <div style="font-family:sans-serif;line-height:1.6;color:#0f172a;max-width:600px;">
-          <h2 style="margin:0 0 10px;">Update Progres Proyek — bikin.in</h2>
-          <p>Halo <strong>${escapeHtml(clientName)}</strong>,</p>
-          <p>Berikut pembaruan terbaru terkait pengerjaan proyek Anda:</p>
-          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin:16px 0;">
-            <p style="margin:0 0 6px;"><strong>Proyek:</strong> ${escapeHtml(projectTitle)}</p>
-            <p style="margin:0 0 12px;"><strong>Status:</strong> ${escapeHtml(statusLabel)}</p>
-            <p style="margin:0;white-space:pre-line;">${escapeHtml(progressNote)}</p>
-          </div>
-          <p style="color:#475569;font-size:13px;">Balas email ini ke <strong>${escapeHtml(adminEmail)}</strong> jika ada tanggapan atau revisi.</p>
+        <div style="font-family:sans-serif;line-height:1.7;color:#0f172a;max-width:600px;">
+          <p style="margin:0;white-space:pre-line;">${escapeHtml(message)}</p>
         </div>
       `,
     });
@@ -88,7 +62,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          message: result.error ?? "Gagal mengirim email ke klien.",
+          message: result.error ?? "Gagal mengirim email ke pelanggan.",
         },
         { status: 502 }
       );
@@ -99,8 +73,8 @@ export async function POST(request: Request) {
       sent: result.sent,
       provider: result.provider,
       message: result.sent
-        ? `Update progres berhasil dikirim ke ${clientEmail}.`
-        : `Simulasi dev berhasil (RESEND_API_KEY belum diisi di .env.local, cek console server).`,
+        ? `Email berhasil dikirim ke ${clientEmail}.`
+        : "Simulasi dev berhasil (RESEND_API_KEY belum diisi di .env.local).",
     });
   } catch {
     return NextResponse.json(

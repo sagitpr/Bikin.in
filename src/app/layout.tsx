@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { LiquidCursorSplash } from "@/components/ui/LiquidCursorSplash";
 import { ThemeClickSpark } from "@/components/ui/ThemeClickSpark";
 import { MobileGlassDock } from "@/components/layout/MobileGlassDock";
+import { PublicChrome } from "@/components/layout/PublicChrome";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import "./globals.css";
 
@@ -75,12 +76,10 @@ export default function RootLayout({
           <ScrollProgress />
           <LiquidCursorSplash />
           <ThemeClickSpark>
-            <div className="min-h-screen flex flex-col">
-              <Navbar />
-              <main className="flex-1">{children}</main>
-              <Footer />
-              <MobileGlassDock />
-            </div>
+            <PublicChrome navbar={<Navbar />} footer={<Footer />}>
+              {children}
+            </PublicChrome>
+            <MobileGlassDock />
           </ThemeClickSpark>
         </ThemeProvider>
       </body>

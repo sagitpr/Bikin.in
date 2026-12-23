@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ServicesSection } from "@/components/sections/ServicesSection";
+import { ServiceLiveChat } from "@/components/chat/ServiceLiveChat";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default function LayananPage() {
         </p>
       </div>
       <ServicesSection />
+      <ServiceLiveChat />
     </div>
   );
 }

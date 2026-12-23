@@ -38,59 +38,8 @@ const dockItems = [
 
 export function MobileGlassDock() {
   const pathname = usePathname();
+  void pathname;
 
-  if (!pathname.startsWith("/admin")) {
-    return null;
-  }
-
-  return (
-    <div className="fixed inset-x-4 bottom-4 z-50 md:hidden">
-      <GlassSurface
-        width="100%"
-        height={64}
-        borderRadius={32}
-        tint="auto"
-        tintOpacity={0.35}
-        frost={12}
-        refraction={1}
-        depth={18}
-        zoom={1}
-        dispersion={0}
-        shine={1}
-        lightAngle={315}
-        shadow={0.5}
-        saturation={1.1}
-        brightness={1}
-        elasticity={0.85}
-        followPointer
-        adaptive
-        intro={false}
-      >
-        <nav
-          aria-label="Navigasi cepat mobile"
-          className="grid w-full grid-cols-3 items-center px-3"
-        >
-          {dockItems.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`btn-press flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-opacity ${
-                  isActive ? "opacity-100" : "opacity-75 hover:opacity-100"
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </GlassSurface>
-    </div>
-  );
+  // Navigasi mobile admin kini terintegrasi langsung di AdminDashboardShell
+  return null;
 }

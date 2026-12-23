@@ -5,6 +5,7 @@ import { services } from "@/data/services";
 import { siteConfig } from "@/config/site";
 import { createWhatsAppUrl } from "@/lib/utils";
 import { FooterBackground } from "@/components/sections/FooterBackground";
+import { ServiceLiveChat } from "@/components/chat/ServiceLiveChat";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   buildBreadcrumbJsonLd,
@@ -441,6 +442,11 @@ export default async function ServiceDetailPage({
           </a>
         </div>
       </div>
+
+      <ServiceLiveChat
+        serviceTitle={service.title}
+        serviceSlug={service.slug}
+      />
     </article>
   );
 }

@@ -20,6 +20,7 @@ export function AdminProjectsManager({
   const [alt, setAlt] = useState("");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -70,16 +71,39 @@ export function AdminProjectsManager({
     }
   }
 
+  function startEdit(project: PortfolioProjectItem) {
+    setEditingId(project.id);
+    setTitle(project.title);
+    setCategory(project.category);
+    setSummary(project.summary);
+    setImage(project.image);
+    setAlt(project.alt);
+    setFeedback(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setTitle("");
+    setCategory("");
+    setSummary("");
+    setImage("");
+    setAlt("");
+    setFeedback(null);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
     setFeedback(null);
 
     try {
+      const isEditing = Boolean(editingId);
       const response = await fetch("/api/admin/projects", {
-        method: "POST",
+        method: isEditing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...(isEditing ? { id: editingId } : {}),
           title,
           category,
           summary,
@@ -97,12 +121,26 @@ export function AdminProjectsManager({
       if (!response.ok || !data.ok || !data.project) {
         setFeedback({
           type: "error",
-          text: data.message || "Gagal menambahkan proyek.",
+          text:
+            data.message ||
+            (isEditing
+              ? "Gagal memperbarui proyek."
+              : "Gagal menambahkan proyek."),
         });
         return;
       }
 
-      setProjects((prev) => [data.project!, ...prev]);
+      if (isEditing) {
+        setProjects((prev) =>
+          prev.map((item) =>
+            item.id === data.project!.id ? data.project! : item
+          )
+        );
+        setEditingId(null);
+      } else {
+        setProjects((prev) => [data.project!, ...prev]);
+      }
+
       setTitle("");
       setCategory("");
       setSummary("");
@@ -110,7 +148,9 @@ export function AdminProjectsManager({
       setAlt("");
       setFeedback({
         type: "success",
-        text: "Proyek berhasil ditambahkan dan langsung tampil di halaman utama.",
+        text: isEditing
+          ? "Proyek berhasil diperbarui dan langsung tampil di beranda."
+          : "Proyek berhasil ditambahkan dan langsung tampil di halaman utama.",
       });
     } catch {
       setFeedback({
@@ -176,8 +216,18 @@ export function AdminProjectsManager({
             className="text-xl font-bold"
             style={{ color: "var(--text-primary)" }}
           >
-            Tambah Proyek Showcase
+            {editingId ? "Edit Proyek Showcase" : "Tambah Proyek Showcase"}
           </h2>
+          {editingId && (
+            <button
+              type="button"
+              onClick={cancelEdit}
+              className="cursor-pointer text-xs font-semibold underline-offset-4 hover:underline"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              Batal
+            </button>
+          )}
           <Link
             href="/"
             className="text-xs font-semibold underline-offset-4 hover:underline"
@@ -347,7 +397,11 @@ export function AdminProjectsManager({
               color: "var(--cta-text)",
             }}
           >
-            {saving ? "Menyimpan..." : "Simpan & Tampilkan di Beranda"}
+            {saving
+              ? "Menyimpan..."
+              : editingId
+              ? "Simpan Perubahan"
+              : "Simpan & Tampilkan di Beranda"}
           </button>
         </div>
       </form>
@@ -405,18 +459,31 @@ export function AdminProjectsManager({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleDelete(project.id)}
-                disabled={deletingId === project.id}
-                className="btn-press shrink-0 cursor-pointer self-start rounded-xl border px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-50 sm:self-center"
-                style={{
-                  borderColor: "var(--surface-border)",
-                  color: "var(--text-primary)",
-                }}
-              >
-                {deletingId === project.id ? "Menghapus..." : "Hapus"}
-              </button>
+              <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => startEdit(project)}
+                  className="btn-press cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-80"
+                  style={{
+                    borderColor: "var(--surface-border)",
+                    color: "var(--text-primary)",
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(project.id)}
+                  disabled={deletingId === project.id}
+                  className="btn-press cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-50"
+                  style={{
+                    borderColor: "var(--surface-border)",
+                    color: "var(--text-primary)",
+                  }}
+                >
+                  {deletingId === project.id ? "Menghapus..." : "Hapus"}
+                </button>
+              </div>
             </article>
           ))}
         </div>

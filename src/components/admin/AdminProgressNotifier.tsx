@@ -2,20 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 
-const STATUS_OPTIONS = [
-  "Scoping & Estimasi",
-  "Sedang Dikerjakan",
-  "Menunggu Review Klien",
-  "Tahap Revisi",
-  "Selesai & Siap Serah Terima",
-];
-
 export function AdminProgressNotifier() {
-  const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
-  const [projectTitle, setProjectTitle] = useState("");
-  const [statusLabel, setStatusLabel] = useState(STATUS_OPTIONS[1]);
-  const [progressNote, setProgressNote] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -34,11 +24,9 @@ export function AdminProgressNotifier() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          clientName,
           clientEmail,
-          projectTitle,
-          statusLabel,
-          progressNote,
+          subject,
+          message,
         }),
       });
 
@@ -50,16 +38,16 @@ export function AdminProgressNotifier() {
       if (!response.ok || !data.ok) {
         setFeedback({
           type: "error",
-          text: data.message ?? "Gagal mengirim notifikasi progres.",
+          text: data.message ?? "Gagal mengirim email.",
         });
         return;
       }
 
       setFeedback({
         type: "success",
-        text: data.message ?? "Email progres berhasil dikirim ke klien.",
+        text: data.message ?? "Email berhasil dikirim ke pelanggan.",
       });
-      setProgressNote("");
+      setMessage("");
     } catch {
       setFeedback({
         type: "error",
@@ -71,64 +59,35 @@ export function AdminProgressNotifier() {
   }
 
   return (
-    <div>
-      <div className="mb-6">
-        <span
-          className="text-xs font-bold uppercase tracking-widest"
-          style={{ color: "var(--accent-trace)" }}
-        >
-          Notifikasi Klien
-        </span>
+    <div className="space-y-5">
+      <div>
         <h2
-          className="mt-2 text-2xl font-bold tracking-tight"
+          className="text-xl font-bold tracking-tight sm:text-2xl"
           style={{ color: "var(--text-primary)" }}
         >
-          Kirim Update Progres via Email
+          Kirim Email Pribadi ke Pelanggan
         </h2>
         <p
-          className="mt-1.5 max-w-2xl text-sm"
+          className="mt-1 text-xs sm:text-sm"
           style={{ color: "var(--text-secondary)" }}
         >
-          Informasikan perkembangan pengerjaan tugas atau proyek langsung ke
-          email klien (Reply-To: bikinin.agency@gmail.com).
+          Tulis pesan bebas sesuai gaya bahasa Anda sendiri (Reply-To:
+          bikinin.agency@gmail.com).
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="glass-card rounded-2xl p-6 sm:p-8 theme-transition"
+        className="glass-card rounded-2xl p-5 sm:p-7 theme-transition"
       >
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="notify-client-name"
-              className="block text-xs font-semibold uppercase tracking-wider"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              Nama Klien
-            </label>
-            <input
-              id="notify-client-name"
-              type="text"
-              value={clientName}
-              onChange={(e) => setClientName(e.target.value)}
-              placeholder="Contoh: Budi Santoso"
-              className="mt-2 w-full rounded-xl px-4 py-2.5 text-sm outline-none"
-              style={{
-                backgroundColor: "var(--surface-glass)",
-                border: "1px solid var(--surface-border)",
-                color: "var(--text-primary)",
-              }}
-            />
-          </div>
-
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label
               htmlFor="notify-client-email"
               className="block text-xs font-semibold uppercase tracking-wider"
               style={{ color: "var(--text-secondary)" }}
             >
-              Email Klien
+              Email Pelanggan
             </label>
             <input
               id="notify-client-email"
@@ -136,7 +95,7 @@ export function AdminProgressNotifier() {
               required
               value={clientEmail}
               onChange={(e) => setClientEmail(e.target.value)}
-              placeholder="klien@gmail.com"
+              placeholder="pelanggan@gmail.com"
               className="mt-2 w-full rounded-xl px-4 py-2.5 text-sm outline-none"
               style={{
                 backgroundColor: "var(--surface-glass)",
@@ -148,19 +107,19 @@ export function AdminProgressNotifier() {
 
           <div>
             <label
-              htmlFor="notify-project-title"
+              htmlFor="notify-subject"
               className="block text-xs font-semibold uppercase tracking-wider"
               style={{ color: "var(--text-secondary)" }}
             >
-              Nama Proyek / Tugas
+              Subjek Email
             </label>
             <input
-              id="notify-project-title"
+              id="notify-subject"
               type="text"
               required
-              value={projectTitle}
-              onChange={(e) => setProjectTitle(e.target.value)}
-              placeholder="Contoh: Sistem Monitoring IoT Kandang"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="Tulis subjek email Anda..."
               className="mt-2 w-full rounded-xl px-4 py-2.5 text-sm outline-none"
               style={{
                 backgroundColor: "var(--surface-glass)",
@@ -168,51 +127,24 @@ export function AdminProgressNotifier() {
                 color: "var(--text-primary)",
               }}
             />
-          </div>
-
-          <div>
-            <label
-              htmlFor="notify-status"
-              className="block text-xs font-semibold uppercase tracking-wider"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              Status Progres
-            </label>
-            <select
-              id="notify-status"
-              value={statusLabel}
-              onChange={(e) => setStatusLabel(e.target.value)}
-              className="mt-2 w-full rounded-xl px-4 py-2.5 text-sm outline-none"
-              style={{
-                backgroundColor: "var(--bg-page)",
-                border: "1px solid var(--surface-border)",
-                color: "var(--text-primary)",
-              }}
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-4">
           <label
-            htmlFor="notify-note"
+            htmlFor="notify-message"
             className="block text-xs font-semibold uppercase tracking-wider"
             style={{ color: "var(--text-secondary)" }}
           >
-            Detail Progres yang Dikerjakan
+            Pesan Anda
           </label>
           <textarea
-            id="notify-note"
-            rows={4}
+            id="notify-message"
+            rows={5}
             required
-            value={progressNote}
-            onChange={(e) => setProgressNote(e.target.value)}
-            placeholder="Jelaskan progres terbaru, link preview/staging, atau hal yang perlu dicek klien..."
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Tulis pesan langsung untuk pelanggan sesuai bahasa Anda sendiri..."
             className="mt-2 w-full rounded-xl px-4 py-2.5 text-sm outline-none"
             style={{
               backgroundColor: "var(--surface-glass)",
@@ -234,7 +166,7 @@ export function AdminProgressNotifier() {
           </p>
         )}
 
-        <div className="mt-6 flex justify-end">
+        <div className="mt-5 flex justify-end">
           <button
             type="submit"
             disabled={sending}
@@ -244,7 +176,7 @@ export function AdminProgressNotifier() {
               color: "var(--cta-text)",
             }}
           >
-            {sending ? "Mengirim Email..." : "Kirim Update ke Email Klien"}
+            {sending ? "Mengirim..." : "Kirim Email"}
           </button>
         </div>
       </form>

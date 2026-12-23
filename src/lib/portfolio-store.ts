@@ -169,3 +169,45 @@ export async function deletePortfolioProject(id: string): Promise<boolean> {
   await savePortfolioProjects(filtered);
   return true;
 }
+
+export async function updatePortfolioProject(
+  id: string,
+  patch: Partial<Omit<PortfolioProjectItem, "id">>
+): Promise<PortfolioProjectItem | null> {
+  if (isSupabaseEnabled()) {
+    const payload: Record<string, unknown> = {};
+    if (patch.title !== undefined) payload.title = patch.title;
+    if (patch.category !== undefined) payload.category = patch.category;
+    if (patch.summary !== undefined) payload.summary = patch.summary;
+    if (patch.image !== undefined) payload.image = patch.image;
+    if (patch.alt !== undefined) payload.alt = patch.alt;
+    if (patch.imageScale !== undefined) payload.image_scale = patch.imageScale;
+
+    const res = await supabaseRest<SupabasePortfolioRow[]>(
+      `portfolio_projects?id=eq.${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        prefer: "return=representation",
+        body: payload,
+      }
+    );
+    if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      memoryCache = null;
+      return mapRow(res.data[0]);
+    }
+    return null;
+  }
+
+  const projects = await getPortfolioProjects();
+  const index = projects.findIndex((item) => item.id === id);
+  if (index === -1) return null;
+
+  const updated: PortfolioProjectItem = {
+    ...projects[index],
+    ...patch,
+    id,
+  };
+  projects[index] = updated;
+  await savePortfolioProjects(projects);
+  return updated;
+}

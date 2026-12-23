@@ -1,18 +1,26 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import ActivityRibbon from "@/components/ui/ActivityRibbon";
 import { AdminProjectsManager } from "@/components/admin/AdminProjectsManager";
 import { AdminPricingManager } from "@/components/admin/AdminPricingManager";
 import { AdminSettingsManager } from "@/components/admin/AdminSettingsManager";
 import { AdminOrdersManager } from "@/components/admin/AdminOrdersManager";
+import { AdminLiveChat } from "@/components/admin/AdminLiveChat";
+import { AdminProgressNotifier } from "@/components/admin/AdminProgressNotifier";
 import type { PortfolioProjectItem } from "@/data/portfolio";
 import type { PricingTier } from "@/types/service";
 import type { SiteSettings } from "@/lib/site-settings-store";
 import type { OrderRecord } from "@/lib/order-store";
 
-type AdminTab = "overview" | "orders" | "settings" | "projects" | "pricing";
+type AdminTab =
+  | "overview"
+  | "chat"
+  | "email"
+  | "orders"
+  | "settings"
+  | "projects"
+  | "pricing";
 
 interface AdminDashboardShellProps {
   initialProjects: PortfolioProjectItem[];
@@ -62,89 +70,84 @@ export function AdminDashboardShell({
     Boolean
   ).length;
 
-  const tabs: { id: AdminTab; label: string; badge?: number }[] = [
-    { id: "overview", label: "Dashboard" },
-    { id: "orders", label: "Pesanan Masuk", badge: newOrdersCount || undefined },
-    { id: "settings", label: "Pengaturan Beranda" },
-    { id: "projects", label: "Showcase Proyek" },
-    { id: "pricing", label: "Paket & Diskon" },
+  const tabs: { id: AdminTab; label: string; shortLabel: string; badge?: number }[] = [
+    { id: "overview", label: "Dashboard", shortLabel: "Home" },
+    { id: "chat", label: "Live Chat", shortLabel: "Chat" },
+    { id: "email", label: "Kirim Email", shortLabel: "Email" },
+    {
+      id: "orders",
+      label: "Pesanan Masuk",
+      shortLabel: "Order",
+      badge: newOrdersCount || undefined,
+    },
+    { id: "settings", label: "Pengaturan Beranda", shortLabel: "Beranda" },
+    { id: "projects", label: "Showcase Proyek", shortLabel: "Proyek" },
+    { id: "pricing", label: "Paket & Diskon", shortLabel: "Paket" },
   ];
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span
-            className="text-xs font-bold uppercase tracking-widest"
-            style={{ color: "var(--accent-trace)" }}
-          >
-            Panel Admin bikin.in
-          </span>
-          <h1
-            className="mt-1.5 text-3xl font-bold tracking-tight"
-            style={{ color: "var(--text-primary)" }}
-          >
-            Dashboard &amp; Pengaturan Situs
-          </h1>
-        </div>
-
-        <Link
-          href="/"
-          className="btn-press inline-flex items-center gap-2 self-start rounded-xl border px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-85 sm:self-auto"
-          style={{
-            backgroundColor: "var(--surface-glass)",
-            borderColor: "var(--surface-border)",
-            color: "var(--text-primary)",
-          }}
+    <div className="space-y-6">
+      <div>
+        <span
+          className="text-xs font-bold uppercase tracking-widest"
+          style={{ color: "var(--accent-trace)" }}
         >
-          <span>Buka Halaman Utama</span>
-          <span aria-hidden="true">→</span>
-        </Link>
+          Panel Admin bikin.in
+        </span>
+        <h1
+          className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl"
+          style={{ color: "var(--text-primary)" }}
+        >
+          Dashboard &amp; Pengaturan Situs
+        </h1>
       </div>
 
-      <nav
-        aria-label="Menu Admin"
-        className="flex flex-wrap gap-2 border-b pb-3"
-        style={{ borderColor: "var(--surface-border)" }}
-      >
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className="btn-press inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all"
-              style={{
-                backgroundColor: active
-                  ? "var(--cta-bg)"
-                  : "var(--surface-glass)",
-                color: active ? "var(--cta-text)" : "var(--text-primary)",
-                border: "1px solid var(--surface-border)",
-              }}
-            >
-              <span>{tab.label}</span>
-              {tab.badge ? (
-                <span
-                  className="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+        {/* Side Navigation untuk Laptop / PC */}
+        <aside
+          aria-label="Sidebar Admin"
+          className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-24"
+        >
+          <nav className="glass-card space-y-1.5 rounded-2xl p-3">
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className="btn-press flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-all"
                   style={{
-                    backgroundColor: active
-                      ? "var(--cta-text)"
-                      : "var(--cta-bg)",
-                    color: active ? "var(--cta-bg)" : "var(--cta-text)",
+                    backgroundColor: active ? "var(--cta-bg)" : "transparent",
+                    color: active ? "var(--cta-text)" : "var(--text-primary)",
                   }}
                 >
-                  {tab.badge}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </nav>
+                  <span>{tab.label}</span>
+                  {tab.badge ? (
+                    <span
+                      className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                      style={{
+                        backgroundColor: active
+                          ? "var(--cta-text)"
+                          : "var(--cta-bg)",
+                        color: active ? "var(--cta-bg)" : "var(--cta-text)",
+                      }}
+                    >
+                      {tab.badge}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
+
+        {/* Konten Utama Dashboard */}
+        <div className="min-w-0 flex-1 space-y-8">
 
       {activeTab === "overview" ? (
-        <div className="space-y-8">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-6 sm:space-y-8">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {[
               {
                 label: "Total Brief Masuk",
@@ -169,15 +172,15 @@ export function AdminDashboardShell({
                   : "Banner promo nonaktif",
               },
             ].map((stat) => (
-              <div key={stat.label} className="glass-card rounded-2xl p-5">
+              <div key={stat.label} className="glass-card rounded-2xl p-3.5 sm:p-5">
                 <p
-                  className="text-xs font-semibold uppercase tracking-wider"
+                  className="text-[11px] font-semibold uppercase tracking-wider sm:text-xs"
                   style={{ color: "var(--text-secondary)" }}
                 >
                   {stat.label}
                 </p>
                 <p
-                  className="mt-2 text-3xl font-bold"
+                  className="mt-1.5 text-2xl font-bold sm:mt-2 sm:text-3xl"
                   style={{ color: "var(--text-primary)" }}
                 >
                   {stat.value}
@@ -297,6 +300,10 @@ export function AdminDashboardShell({
         </div>
       ) : null}
 
+      {activeTab === "chat" ? <AdminLiveChat /> : null}
+
+      {activeTab === "email" ? <AdminProgressNotifier /> : null}
+
       {activeTab === "orders" ? (
         <AdminOrdersManager
           initialOrders={orders}
@@ -315,6 +322,45 @@ export function AdminDashboardShell({
       {activeTab === "pricing" ? (
         <AdminPricingManager initialTiers={initialTiers} />
       ) : null}
+        </div>
+      </div>
+
+      {/* Bottom Navbar untuk Mobile */}
+      <nav
+        aria-label="Navigasi Admin Mobile"
+        className="glass-card fixed inset-x-3 bottom-3 z-50 flex items-center gap-1.5 overflow-x-auto rounded-2xl p-2 shadow-2xl lg:hidden"
+      >
+        {tabs.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className="btn-press relative flex min-w-[64px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl px-2.5 py-2 text-[11px] font-semibold transition-all"
+              style={{
+                backgroundColor: active ? "var(--cta-bg)" : "transparent",
+                color: active ? "var(--cta-text)" : "var(--text-primary)",
+              }}
+            >
+              <span>{tab.shortLabel}</span>
+              {tab.badge ? (
+                <span
+                  className="mt-0.5 rounded-full px-1.5 text-[9px] font-bold"
+                  style={{
+                    backgroundColor: active
+                      ? "var(--cta-text)"
+                      : "var(--cta-bg)",
+                    color: active ? "var(--cta-bg)" : "var(--cta-text)",
+                  }}
+                >
+                  {tab.badge}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

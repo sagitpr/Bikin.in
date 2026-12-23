@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { AdminDashboardShell } from "@/components/admin/AdminDashboardShell";
 import { AdminLogoutButton } from "@/components/admin/AdminLogoutButton";
-import { AdminProgressNotifier } from "@/components/admin/AdminProgressNotifier";
 import { requireAdminSession } from "@/lib/admin-auth";
 import { getPortfolioProjects } from "@/lib/portfolio-store";
 import { getPricingTiers } from "@/lib/pricing-store";
@@ -29,8 +28,8 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <section className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:py-14">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="mx-auto max-w-6xl space-y-6 px-4 pt-6 pb-28 sm:pt-10 md:pb-14">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span
           className="text-xs font-bold uppercase tracking-widest"
           style={{ color: "var(--accent-trace)" }}
@@ -46,10 +45,6 @@ export default async function AdminPage() {
         initialSettings={settings}
         initialOrders={orders}
       />
-
-      <hr style={{ borderColor: "var(--surface-border)" }} />
-
-      <AdminProgressNotifier />
     </section>
   );
 }
