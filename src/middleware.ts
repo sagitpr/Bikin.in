@@ -23,18 +23,20 @@ function rewriteToNotFound(request: NextRequest) {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const cleanPath =
+    pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const loginPath = getAdminLoginPath();
   const ua = request.headers.get("user-agent") ?? "";
   const sessionToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
   const gateToken = request.cookies.get(ADMIN_GATE_COOKIE_NAME)?.value;
 
   // 1. Sembunyikan /login standar agar selalu 404
-  if (pathname === "/login" || pathname.startsWith("/login/")) {
+  if (cleanPath === "/login" || cleanPath.startsWith("/login/")) {
     return rewriteToNotFound(request);
   }
 
-  // 2. Gerbang rahasia (ADMIN_LOGIN_PATH) — sistem otomatis generate gate token
-  if (loginPath && pathname === loginPath) {
+  // 2. Gerbang rahasia (ADMIN_LOGIN_PATH) — sistem otomatis generate gate cookie
+  if (loginPath && cleanPath === loginPath) {
     const session = await verifyAdminSessionToken(sessionToken, ua);
     if (session) {
       return applySecurityHeaders(
@@ -43,33 +45,27 @@ export async function middleware(request: NextRequest) {
     }
 
     const gateValid = await verifyAdminGateToken(gateToken, ua);
-    const activeGateToken = gateValid
-      ? (gateToken as string)
-      : await createAdminGateToken(ua);
-
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-admin-gate-token", activeGateToken);
-
-    const response = NextResponse.rewrite(new URL("/login", request.url), {
-      request: { headers: requestHeaders },
-    });
-
     if (!gateValid) {
-      response.cookies.set(ADMIN_GATE_COOKIE_NAME, activeGateToken, {
+      const freshGateToken = await createAdminGateToken(ua);
+      const response = NextResponse.redirect(new URL(loginPath, request.url));
+      response.cookies.set(ADMIN_GATE_COOKIE_NAME, freshGateToken, {
         httpOnly: true,
         sameSite: "strict",
         secure: process.env.NODE_ENV === "production",
         path: "/",
         maxAge: 60 * 15,
       });
+      return applySecurityHeaders(response);
     }
 
-    return applySecurityHeaders(response);
+    return applySecurityHeaders(
+      NextResponse.rewrite(new URL("/login", request.url))
+    );
   }
 
   // 3. Endpoint auth admin wajib memiliki gate cookie (kecuali logout)
-  if (pathname.startsWith("/api/admin/auth")) {
-    if (pathname === "/api/admin/auth/logout") {
+  if (cleanPath.startsWith("/api/admin/auth")) {
+    if (cleanPath === "/api/admin/auth/logout") {
       return applySecurityHeaders(NextResponse.next());
     }
     const gateValid = await verifyAdminGateToken(gateToken, ua);
@@ -82,7 +78,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // 4. API admin lain wajib memiliki sesi admin valid
-  if (pathname.startsWith("/api/admin")) {
+  if (cleanPath.startsWith("/api/admin")) {
     const session = await verifyAdminSessionToken(sessionToken, ua);
     if (!session) {
       return applySecurityHeaders(
@@ -96,7 +92,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // 5. Halaman /admin wajib memiliki sesi admin valid, jika tidak -> 404
-  if (pathname.startsWith("/admin")) {
+  if (cleanPath.startsWith("/admin")) {
     const session = await verifyAdminSessionToken(sessionToken, ua);
     if (!session) {
       return rewriteToNotFound(request);

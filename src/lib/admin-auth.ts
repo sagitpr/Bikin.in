@@ -31,10 +31,14 @@ function getEnvConfig() {
   const secret = process.env.ADMIN_AUTH_SECRET?.trim() ?? "";
   const rawLoginPath = process.env.ADMIN_LOGIN_PATH?.trim() ?? "";
 
-  const loginPath =
+  const normalizedPath =
     rawLoginPath && !rawLoginPath.startsWith("/")
       ? `/${rawLoginPath}`
       : rawLoginPath;
+  const loginPath =
+    normalizedPath.length > 1
+      ? normalizedPath.replace(/\/+$/, "")
+      : normalizedPath;
 
   const validLoginPath =
     loginPath.length >= 6 &&
@@ -44,9 +48,9 @@ function getEnvConfig() {
 
   const isConfigured =
     username.length >= 3 &&
-    password.length >= 8 &&
+    password.length >= 6 &&
     /^\d{6}$/.test(pin) &&
-    secret.length >= 24 &&
+    secret.length >= 16 &&
     validLoginPath;
 
   return {
