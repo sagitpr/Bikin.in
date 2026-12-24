@@ -6,7 +6,11 @@ import { PortfolioShowcaseSection } from "@/components/sections/PortfolioShowcas
 import { PricingSection } from "@/components/sections/PricingSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildOrganizationJsonLd } from "@/lib/seo";
+import {
+  buildHomePageJsonLd,
+  buildOrganizationJsonLd,
+  buildWebSiteJsonLd,
+} from "@/lib/seo";
 import { getPortfolioProjects } from "@/lib/portfolio-store";
 import { getPricingTiers } from "@/lib/pricing-store";
 import { getSiteSettings } from "@/lib/site-settings-store";
@@ -19,11 +23,17 @@ export const dynamic = "force-dynamic";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
+  title: {
+    absolute: `${siteConfig.name} — ${siteConfig.tagline}`,
+  },
+  description: siteConfig.description,
   alternates: {
     canonical: "/",
   },
   openGraph: {
     url: siteConfig.url,
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.description,
   },
 };
 
@@ -37,6 +47,8 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={buildOrganizationJsonLd()} />
+      <JsonLd data={buildWebSiteJsonLd()} />
+      <JsonLd data={buildHomePageJsonLd()} />
       <HeroSection settings={settings} />
       {settings.sections.showWhyUs ? (
         <SmoothReveal>

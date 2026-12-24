@@ -23,10 +23,14 @@ const trustPillars = [
 
 export function WhyUsSection() {
   return (
-    <section className="py-16 sm:py-20">
+    <section
+      aria-labelledby="why-us-heading"
+      className="py-16 sm:py-20"
+    >
       <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-5">
           <h2
+            id="why-us-heading"
             className="text-2xl font-bold tracking-tight sm:text-3xl sm:leading-snug"
             style={{ color: "var(--text-primary)" }}
           >
@@ -40,6 +44,22 @@ export function WhyUsSection() {
             dipertanggungjawabkan—baik untuk tenggat tugas mendesak maupun
             kebutuhan pengembangan sistem bisnis.
           </p>
+          <article
+            aria-label="Ringkasan layanan bikin.in"
+            className="mt-5 rounded-xl border p-4 text-xs leading-relaxed sm:text-sm"
+            style={{
+              backgroundColor: "var(--surface-glass)",
+              borderColor: "var(--surface-border)",
+              color: "var(--text-secondary)",
+            }}
+          >
+            <strong style={{ color: "var(--text-primary)" }}>bikin.in</strong>{" "}
+            melayani konsultasi dan eksekusi end-to-end untuk 7 bidang: Makalah
+            &amp; Dokumen, Web Development, UI/UX Design, Mobile Apps, Machine
+            Learning, Data Science, dan IoT Project. Cukup kirimkan brief dan
+            target deadline untuk mendapatkan scoping teknis serta estimasi
+            biaya transparan sebelum pengerjaan dimulai.
+          </article>
         </div>
 
         <div className="lg:col-span-7">
