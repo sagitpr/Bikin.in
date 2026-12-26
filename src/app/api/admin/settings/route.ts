@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { getAdminSession } from "@/lib/admin-auth";
 import {
   getSiteSettings,
   saveSiteSettings,
@@ -7,11 +8,17 @@ import {
 } from "@/lib/site-settings-store";
 
 export async function GET() {
+  if (!(await getAdminSession())) {
+    return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
+  }
   const settings = await getSiteSettings();
   return NextResponse.json({ ok: true, settings });
 }
 
 export async function PUT(request: Request) {
+  if (!(await getAdminSession())) {
+    return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
+  }
   try {
     const body = (await request.json()) as Partial<SiteSettings>;
     const current = await getSiteSettings();

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { getAdminSession } from "@/lib/admin-auth";
 import {
   addPricingTier,
   deletePricingTier,
@@ -19,11 +20,17 @@ interface PricingPayload {
 }
 
 export async function GET() {
+  if (!(await getAdminSession())) {
+    return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
+  }
   const tiers = await getPricingTiers();
   return NextResponse.json({ ok: true, tiers });
 }
 
 export async function PUT(request: Request) {
+  if (!(await getAdminSession())) {
+    return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
+  }
   try {
     const body = (await request.json()) as PricingPayload;
     const id = body.id?.trim();
@@ -71,6 +78,9 @@ export async function PUT(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!(await getAdminSession())) {
+    return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
+  }
   try {
     const body = (await request.json()) as PricingPayload;
     const name = body.name?.trim();
@@ -110,6 +120,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!(await getAdminSession())) {
+    return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
+  }
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id")?.trim();

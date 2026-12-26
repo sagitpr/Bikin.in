@@ -6,7 +6,13 @@ const isVercelPreview =
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 60 * 60 * 24 * 7, // 7 hari cache gambar teroptimasi
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "bsbfbfebhhneauzlteyo.supabase.co",
+      },
+    ],
   },
   async headers() {
     const rules = [
@@ -16,15 +22,6 @@ const nextConfig: NextConfig = {
           {
             key: "Cache-Control",
             value: "public, max-age=604800, stale-while-revalidate=2592000",
-          },
-        ],
-      },
-      {
-        source: "/(layanan|layanan/.*|order|harga|cara-order|tentang)?",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=300, stale-while-revalidate=3600",
           },
         ],
       },

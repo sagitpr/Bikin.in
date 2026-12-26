@@ -54,7 +54,7 @@ function getEnvConfig() {
   );
   if (primary) accounts.push(primary);
 
-  for (let i = 2; i <= 5; i++) {
+  for (let i = 1; i <= 10; i++) {
     const extra = parseAdminAccount(
       process.env[`ADMIN_USERNAME_${i}`],
       process.env[`ADMIN_PASSWORD_${i}`],
@@ -187,9 +187,13 @@ export async function verifyAdminCredentials(params: {
   }
 
   let matched = false;
+  const normalizedInputUser = params.username.trim().toLowerCase();
   for (const account of cfg.accounts) {
     const [userOk, passOk, pinOk] = await Promise.all([
-      constantTimeSecretEquals(params.username.trim(), account.username),
+      constantTimeSecretEquals(
+        normalizedInputUser,
+        account.username.toLowerCase()
+      ),
       constantTimeSecretEquals(params.password, account.password),
       constantTimeSecretEquals(params.pin.trim(), account.pin),
     ]);
@@ -201,111 +205,26 @@ export async function verifyAdminCredentials(params: {
   return { ok: matched, configured: true };
 }
 
-function generateHardMathChallenge(bytes: Uint8Array): {
+function generateSimpleMathChallenge(bytes: Uint8Array): {
   question: string;
   answer: number;
 } {
-  const mode = bytes[0] % 8;
+  const isMultiply = bytes[0] % 2 === 1;
 
-  if (mode === 0) {
-    // 1. Integral Tentu: ∫_0^b (3a·x^2 + 2c·x) dx = a·b^3 + c·b^2
-    const a = (bytes[1] % 5) + 2; // 2..6
-    const b = (bytes[2] % 4) + 2; // 2..5
-    const c = (bytes[3] % 7) + 1; // 1..7
-    const answer = a * b * b * b + c * b * b;
+  if (isMultiply) {
+    const a = (bytes[1] % 12) + 3; // 3..14
+    const b = (bytes[2] % 9) + 2;  // 2..10
     return {
-      question: `∫₀^${b} (${3 * a}x² + ${2 * c}x) dx = ?`,
-      answer,
+      question: `${a} × ${b} = ?`,
+      answer: a * b,
     };
   }
 
-  if (mode === 1) {
-    // 2. Turunan Orde 1 + Orde 2 di titik k: f(x) = a·x^3 - b·x^2 + c·x
-    const a = (bytes[1] % 5) + 2; // 2..6
-    const b = (bytes[2] % 6) + 2; // 2..7
-    const c = (bytes[3] % 9) + 1; // 1..9
-    const k = (bytes[4] % 4) + 2; // 2..5
-    const f1 = 3 * a * k * k - 2 * b * k + c;
-    const f2 = 6 * a * k - 2 * b;
-    return {
-      question: `f(x) = ${a}x³ − ${b}x² + ${c}x\nHitung: f'(${k}) + f''(${k}) = ?`,
-      answer: f1 + f2,
-    };
-  }
-
-  if (mode === 2) {
-    // 3. Deret Diskrit Sigma: ∑_{k=1}^{n} (a·k^2 + b·k)
-    const n = (bytes[1] % 5) + 4; // 4..8
-    const a = (bytes[2] % 4) + 2; // 2..5
-    const b = (bytes[3] % 5) + 1; // 1..5
-    const sumK2 = (n * (n + 1) * (2 * n + 1)) / 6;
-    const sumK = (n * (n + 1)) / 2;
-    return {
-      question: `∑(k=1..${n}) (${a}k² + ${b}k) = ?`,
-      answer: a * sumK2 + b * sumK,
-    };
-  }
-
-  if (mode === 3) {
-    // 4. Kombinatorika + Aritmetika Modular: C(n, 3) + (m^3 mod p)
-    const n = (bytes[1] % 6) + 6; // 6..11
-    const m = (bytes[2] % 7) + 3; // 3..9
-    const primes = [11, 13, 17, 19, 23];
-    const p = primes[bytes[3] % primes.length];
-    const comb = (n * (n - 1) * (n - 2)) / 6;
-    const modVal = (m * m * m) % p;
-    return {
-      question: `C(${n}, 3) + (${m}³ mod ${p}) = ?`,
-      answer: comb + modVal,
-    };
-  }
-
-  if (mode === 4) {
-    // 5. Aljabar Linear: det(A) + trace(A) untuk matriks 2x2
-    const a = (bytes[1] % 8) + 2;
-    const b = (bytes[2] % 7) + 1;
-    const c = (bytes[3] % 6) + 1;
-    const d = (bytes[4] % 8) + 2;
-    return {
-      question: `A = [[${a}, ${b}], [${c}, ${d}]]\nHitung: det(A) + trace(A) = ?`,
-      answer: a * d - b * c + (a + d),
-    };
-  }
-
-  if (mode === 5) {
-    // 6. Developer Bitwise & Shift Trace (JS/TS)
-    const a = (bytes[1] % 7) + 3; // 3..9
-    const b = (bytes[2] % 13) + 2; // 2..14
-    const x = ((a << 2) ^ b) & 15;
-    const out = x + (a >> 1);
-    return {
-      question: `let x = ((${a} << 2) ^ ${b}) & 15;\nconsole.log(x + (${a} >> 1));`,
-      answer: out,
-    };
-  }
-
-  if (mode === 6) {
-    // 7. Rekursi Trace (JS/TS)
-    const k = (bytes[1] % 2) + 3; // 3 or 4
-    const c = (bytes[2] % 4) + 1; // 1..4
-    const f = (n: number): number => (n <= 1 ? 1 : n * f(n - 1) + c);
-    return {
-      question: `function f(n) {\n  return n <= 1 ? 1 : n * f(n - 1) + ${c};\n}\n// Output f(${k}) = ?`,
-      answer: f(k),
-    };
-  }
-
-  // 8. Loop + Modulo Accumulator Trace
-  const n = (bytes[1] % 4) + 5; // 5..8
-  const a = (bytes[2] % 4) + 2; // 2..5
-  const b = (bytes[3] % 3) + 1; // 1..3
-  let s = 0;
-  for (let i = 1; i <= n; i++) {
-    s += i % 2 === 0 ? i * a : -b;
-  }
+  const a = (bytes[1] % 40) + 10; // 10..49
+  const b = (bytes[2] % 35) + 5;  // 5..39
   return {
-    question: `let s = 0;\nfor (let i = 1; i <= ${n}; i++)\n  s += (i % 2 === 0) ? i * ${a} : -${b};\n// Nilai akhir s = ?`,
-    answer: s,
+    question: `${a} + ${b} = ?`,
+    answer: a + b,
   };
 }
 
@@ -319,7 +238,7 @@ export async function createChallenge(userAgent: string): Promise<{
   const bytes = new Uint8Array(12);
   crypto.getRandomValues(bytes);
   const nonce = toBase64Url(bytes);
-  const { question, answer } = generateHardMathChallenge(bytes);
+  const { question, answer } = generateSimpleMathChallenge(bytes);
 
   const now = Date.now();
   const payload: ChallengePayload = {
@@ -430,7 +349,13 @@ export async function verifyAdminSessionToken(
 
   const now = Math.floor(Date.now() / 1000);
   if (!payload.exp || now >= payload.exp) return null;
-  if (!accounts.some((account) => account.username === payload.sub)) return null;
+  if (
+    !accounts.some(
+      (account) => account.username.toLowerCase() === payload.sub.toLowerCase()
+    )
+  ) {
+    return null;
+  }
 
   const currentUaHash = await hashUserAgent(userAgent);
   if (payload.uaHash !== currentUaHash) return null;
